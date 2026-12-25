@@ -112,6 +112,9 @@ ul.why{margin:6px 0;padding-left:18px;font-size:14.5px}ul.why li{margin:3px 0}
 .exr{padding:8px 0;border-bottom:1px dashed var(--ln)}.exr:last-child{border-bottom:0}.exr .d{font-size:12px;color:var(--mu)}
 .hid .t{color:transparent;background:var(--acbg);border-radius:6px;user-select:none;cursor:pointer}.hid .say{visibility:hidden}
 svg.ch{width:100%;height:auto;display:block;color:var(--mu)}
+.same{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0 0}.same .l{font-size:12.5px;color:var(--mu);font-weight:600}
+.same button{border:1px solid var(--ln);background:var(--card);border-radius:999px;min-height:34px;padding:0 12px;font-size:13.5px;color:var(--ac);font-weight:600}
+.mini{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:8px 0}.mini .d{font-size:12px;color:var(--mu)}.mini .n{font-weight:700;color:var(--ac)}
 .li{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:6px 0}
 </style>
 </head>
@@ -178,6 +181,24 @@ const lname=id=>(LI[id]||{}).d||id;
 const isOk=c=>c.g.includes('ok');
 const isAsr=c=>c.g.includes('asr')&&(String(c.f).startsWith('(')||c.g.length===1);
 const partAsr=c=>c.g.includes('asr')&&!isAsr(c);
+const NOT=new Set(['ok','asr']);const ERRT=c=>c.g.filter(t=>!NOT.has(t)&&D.tags[t]);
+const STOP=new Set('a an the to of in on at for and or but i you it is are was were be my your me we our this that so do did not with as by from'.split(' '));
+const TW={prep:/\b(to|for|in|on|at|of|with|from|about|into|by|after|before|during)\b/i,art:/\b(a|an|the|some)\b/i};
+const kwC={};const keyw=(c,tag)=>{const ck=c.id+'|'+(tag||'');if(kwC[ck])return kwC[ck];const w=new Set();const re=TW[tag];
+  const add=t=>{const s=String(t).replace(/<[^>]+>/g,' ');if(re&&!re.test(s))return;s.toLowerCase().split(/[^a-z']+/).forEach(x=>{if(x.length>2&&!STOP.has(x))w.add(x.replace(/(ed|ing|s)$/,''))})};
+  (c.nt||[]).forEach(p=>add(p[0]));(c.e||[]).forEach(t=>(String(t).match(/<b>[^<]*<\/b>/g)||[]).forEach(add));return kwC[ck]=[...w]};
+function sameList(c,tag){const ks=keyw(c,tag);const L=D.cards.filter(x=>x!==c&&x.g.includes(tag)&&!isAsr(x));
+  const sc=x=>{const ch=new Set(keyw(x,tag));return ks.filter(k=>ch.has(k)).length};
+  return L.map(x=>[x,sc(x)]).sort((a,b)=>(b[1]-a[1])||(LI[b[0].l].i-LI[a[0].l].i))}
+const stem=x=>x.replace(/(ed|ing|s)$/,'');
+const chgC={};function chg(x){if(chgC[x.id])return chgC[x.id];const S=new Set();
+  const add=t=>String(t).replace(/<[^>]+>/g,' ').toLowerCase().split(/[^a-z']+/).forEach(w=>{if(w.length>2&&!STOP.has(w))S.add(stem(w))});
+  const fd=String(x.fd||''),od=String(x.od||'');
+  (fd.match(/<ins>[^<]*<\/ins>/g)||[]).forEach(add);(od.match(/<del>[^<]*<\/del>/g)||[]).forEach(add);
+  fd.replace(/([A-Za-z']+)\s*<ins>/g,(m,w)=>{add(w);return m});od.replace(/([A-Za-z']+)\s*<del>/g,(m,w)=>{add(w);return m});
+  return chgC[x.id]=S}
+const tagN={};const tagCount=t=>tagN[t]??(tagN[t]=D.cards.filter(x=>x.g.includes(t)&&!isAsr(x)).length);
+const sameRow=c=>{const T=ERRT(c);return T.length?`<div class="same"><span class="l">같은 실수</span>${T.map(t=>`<button data-same="${esc(c.id)}|${t}">${esc(D.tags[t])} ${tagCount(t)-1}</button>`).join('')}</div>`:''};
 
 /* ---------- 연습 고르기 ---------- */
 const pool=()=>D.cards.filter(c=>c.n&&!c.sm&&!isAsr(c));
@@ -212,11 +233,11 @@ function fixBox(c){const ok=isOk(c),asr=isAsr(c);let h='';
 function sc(c,showLes){
   const tg=isAsr(c)?'<span class="tag">녹취 불명확</span>':isOk(c)?'<span class="tag g">맞게 말했어요</span>':partAsr(c)?'<span class="tag">녹취 일부 짐작</span>':'';
   return `<div class="card${c.sm?' small':''}"><div class="ctx"><span>${showLes?esc(lname(c.l))+' · ':''}${esc(c.c)}</span>${tg}</div>
-  <div class="nat">${esc(c.n)}${sayB(c.n)}</div><div class="ko">${esc(c.nk)}</div>${nxp(c)}${c.w?`<div class="tip">${rich(c.w)}</div>`:''}${fixBox(c)}${starB('c:'+c.id,c.n,c.nk)}</div>`}
+  <div class="nat">${esc(c.n)}${sayB(c.n)}</div><div class="ko">${esc(c.nk)}</div>${nxp(c)}${c.w?`<div class="tip">${rich(c.w)}</div>`:''}${sameRow(c)}${fixBox(c)}${starB('c:'+c.id,c.n,c.nk)}</div>`}
 
 /* ---------- 말하기 연습 ---------- */
 let P={mode:'today',les:'all',i:0,shown:false};
-function deckIds(){const t=DAY();
+function deckIds(){const t=DAY();if(P._ids)return P._ids;
   if(P.mode==='today')return plan().ids;
   let c=pool();if(P.les!=='all')c=c.filter(x=>x.l===P.les);
   if(P.mode==='again')c=c.filter(x=>st.c[x.id]&&st.c[x.id].b===0);
@@ -226,15 +247,15 @@ function vPractice(){
   const ids=deckIds(),p=plan(),t=DAY();if(P.i>=ids.length)P.i=0;
   const opts=['<option value="all">전체 수업</option>'].concat(LS.slice().reverse().map(l=>`<option value="${esc(l.id)}"${l.id===P.les?' selected':''}>${esc(l.d)} · ${esc(l.t)}</option>`)).join('');
   const fw=WI[focusKey()];
-  let h=`<div class="chips">${[['today',`오늘의 복습 ${p.done.length}/${p.ids.length}`],['all','전체 문장'],['again','다시 볼 문장'],['weak',`${fw.s} 응용`]].map(m=>`<button data-m="${m[0]}" class="${P.mode===m[0]?'on':''}">${esc(m[1])}</button>`).join('')}</div>`;
-  if(P.mode==='all'||P.mode==='again')h+=`<select id="les" aria-label="수업 고르기" style="width:100%;margin-bottom:6px">${opts}</select>`;
+  let h=`<div class="chips">${P._ids?`<button class="on">같은 실수 ${P._ids.length}</button>`:''}${[['today',`오늘의 복습 ${p.done.length}/${p.ids.length}`],['all','전체 문장'],['again','다시 볼 문장'],['weak',`${fw.s} 응용`]].map(m=>`<button data-m="${m[0]}" class="${!P._ids&&P.mode===m[0]?'on':''}">${esc(m[1])}</button>`).join('')}</div>`;
+  if(!P._ids&&(P.mode==='all'||P.mode==='again'))h+=`<select id="les" aria-label="수업 고르기" style="width:100%;margin-bottom:6px">${opts}</select>`;
   const known=ids.filter(id=>st.c[id]&&st.c[id].b>0).length;
   h+=`<div class="bar" style="margin:8px 0 4px"><i style="width:${ids.length?Math.round(known/ids.length*100):0}%"></i></div><div class="sm mu">${ids.length}문장 중 ${known}개 외웠어요 · ${ids.length?P.i+1:0}번째</div>`;
   if(!ids.length){app.innerHTML=h+`<p class="empty">${P.mode==='again'?'다시 볼 문장이 없어요.':'문장이 없어요.'}</p>`;hookP();return}
   const id=ids[P.i],c=CI[id],a=AP[id];
   h+=`<div class="card stud"><div class="sm mu">${c?esc(lname(c.l))+' · '+esc(c.c):esc(a.ctx)}</div><div class="q">${esc(c?c.nk:a.ko)}</div>`;
   if(!P.shown)h+=`<button class="btn pri" id="show" style="width:100%">영어 보기</button>`;
-  else if(c)h+=`<div class="ans">${esc(c.n)}${sayB(c.n)}</div>${nxp(c)}${c.w?`<div class="tip">${rich(c.w)}</div>`:''}${fixBox(c)}`;
+  else if(c)h+=`<div class="ans">${esc(c.n)}${sayB(c.n)}</div>${nxp(c)}${c.w?`<div class="tip">${rich(c.w)}</div>`:''}${sameRow(c)}${fixBox(c)}`;
   else h+=`<div class="ans">${esc(a.en)}${sayB(a.en)}</div>${a.note?`<div class="tip">${esc(a.note)}</div>`:''}`;
   if(P.shown)h+=`<div class="btns"><button class="btn" id="re">다시 볼래요</button><button class="btn pri" id="ok">외웠어요</button></div>`;
   h+=`</div><div class="btns"><button class="btn" id="prev">이전</button><button class="btn" id="next">다음</button></div>`;
@@ -245,7 +266,7 @@ function vPractice(){
   if($('re'))$('re').onclick=()=>nx(false);if($('ok'))$('ok').onclick=()=>nx(true);
   $('prev').onclick=()=>{P.i=(P.i-1+ids.length)%ids.length;P.shown=false;render()};
   $('next').onclick=()=>{P.i=(P.i+1)%ids.length;P.shown=false;render()}}
-function hookP(){app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;P.i=0;P.shown=false;render()});
+function hookP(){app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{P={mode:b.dataset.m,les:P.les,i:0,shown:false};render()});
   if($('les'))$('les').onchange=e=>{P.les=e.target.value;P.i=0;P.shown=false;render()}}
 
 /* ---------- 수업별 ---------- */
@@ -288,6 +309,22 @@ let hideEn=false,custom=null;
 const apRow=p=>`<div class="pair${hideEn?' hid':''}" data-rv><div class="t">${esc(p[0])}${sayB(p[0])}</div><div class="m">${esc(p[1])}</div></div>`;
 function hookHide(){if($('hen'))$('hen').onclick=()=>{hideEn=!hideEn;render(1)};
   app.querySelectorAll('[data-rv]').forEach(e=>e.addEventListener('click',ev=>{if(e.classList.contains('hid')&&!ev.target.closest('[data-say]'))e.classList.remove('hid')}))}
+
+/* ---------- 같은 실수 ---------- */
+let sameBack='#lessons';
+function vSame(arg){const [cid,tag]=(arg||'').split('|');const c=CI[cid];if(!c||!D.tags[tag]){location.hash=sameBack;return}
+  const L=sameList(c,tag),near=L.filter(x=>x[1]>0),rest=L.filter(x=>x[1]===0);const w=W.find(x=>x.tag===tag);
+  const mini=x=>`<div class="mini"><div class="d">${esc(lname(x.l))} · ${esc(x.c)}</div><div class="said">${x.od?rich(x.od):esc(x.o)}</div><div class="fixd">${x.fd?rich(x.fd):esc(x.f)}${sayB(x.f)}</div>${(x.nt||[]).filter(p=>p).slice(0,2).map(p=>`<div class="sm"><b>${rich(p[0])}</b> ${rich(p[1])}</div>`).join('')}</div>`;
+  let h=`<button class="back" id="bk">‹ 돌아가기</button><h2>${esc(D.tags[tag])} 실수 · ${L.length}문장</h2>
+  <div class="card"><div class="sm mu">이 문장</div><div class="said">${c.od?rich(c.od):esc(c.o)}</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}</div>${(c.nt||[]).map(p=>`<div class="sm"><b>${rich(p[0])}</b> ${rich(p[1])}</div>`).join('')}</div>
+  <div class="row"><button class="btn pri grow" id="sgo">이 실수 문장으로 연습</button>${w?`<a class="btn" href="#weak/${w.key}" style="display:inline-flex;align-items:center">규칙 보기</a>`:''}</div>`;
+  if(near.length)h+=`<h3>비슷한 표현에서 틀린 문장 ${near.length}</h3>`+near.map(x=>mini(x[0])).join('');
+  h+=`<h3>${near.length?'같은 종류의 다른 실수':'같은 종류의 실수'} ${rest.length}</h3>`+rest.slice(0,sameN).map(x=>mini(x[0])).join('')+(rest.length>sameN?`<button class="btn" id="more" style="width:100%">더 보기 (${rest.length-sameN}문장 남음)</button>`:'');
+  app.innerHTML=h;
+  $('bk').onclick=()=>{location.hash=sameBack};
+  $('sgo').onclick=()=>{custom=null;P={mode:'all',les:'all',i:0,shown:false,_ids:[c.id,...near.map(x=>x[0].id),...rest.map(x=>x[0].id)].filter(id=>{const x=CI[id];return x&&x.n&&!x.sm}).slice(0,20)};location.hash='#practice'};
+  if($('more'))$('more').onclick=()=>{sameN+=30;render(1)}}
+let sameN=30;
 
 /* ---------- 문제별 ---------- */
 function vWeak(key){
@@ -345,8 +382,8 @@ function vGrowth(){const last=LS[LS.length-1],pv=LS[LS.length-2],t=DAY();
 /* ---------- 길 ---------- */
 let R={v:'practice'};
 function render(keep){if(!D)return;const y=scrollY;
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===R.v));
-  if(R.v==='lessons')vLessons();else if(R.v==='weak')vWeak(R.a);else if(R.v==='phr')vPhr();else if(R.v==='growth')vGrowth();else vPracticeOr();
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===(R.v==='same'?(sameBack.slice(1).split('/')[0]||'lessons'):R.v)));
+  if(R.v==='same')vSame(R.a);else if(R.v==='lessons')vLessons();else if(R.v==='weak')vWeak(R.a);else if(R.v==='phr')vPhr();else if(R.v==='growth')vGrowth();else vPracticeOr();
   if(keep)scrollTo(0,y)}
 function vPracticeOr(){if(custom){const ids=custom;P._c=ids}else P._c=null;vPracticeCustom()}
 function vPracticeCustom(){if(!P._c)return vPractice();
@@ -363,7 +400,8 @@ function vPracticeCustom(){if(!P._c)return vPractice();
   const nx=ok=>{mark(a.id,ok);P.shown=false;P.i++;render()};if($('re'))$('re').onclick=()=>nx(false);if($('ok'))$('ok').onclick=()=>nx(true)}
 function route(){const h=decodeURIComponent(location.hash.slice(1)).split('/');R={v:h[0]||'practice',a:h[1]||null};if(R.v!=='practice')custom=null;render();scrollTo(0,0)}
 addEventListener('hashchange',route);
-app.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.preventDefault();e.stopPropagation();speak(b.dataset.say);return}
+app.addEventListener('click',e=>{const sm=e.target.closest('[data-same]');if(sm){e.preventDefault();sameBack=location.hash||'#practice';sameN=30;location.hash='#same/'+encodeURIComponent(sm.dataset.same);return}
+  const b=e.target.closest('[data-say]');if(b){e.preventDefault();e.stopPropagation();speak(b.dataset.say);return}
   const s=e.target.closest('[data-star]');if(s){e.preventDefault();const k=s.dataset.star,on=!starOn(k);st.star[k]={on,en:s.dataset.en,ko:s.dataset.ko,t:Date.now()};save();s.classList.toggle('on',on);s.textContent=on?'★':'☆'}});
 addEventListener('claude:export',e=>{if(!D)return;e.detail.setRows('#app',D.cards.map(x=>({'수업':lname(x.l),'상황':x.c,'뜻':x.nk,'자연스러운 표현':x.n,'내가 한 말':x.o})))});
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{prep(d);route();initCloud()}).catch(()=>{const l=$('load');if(l)l.textContent='자료를 불러오지 못했어요. 새로고침해 주세요.'});
