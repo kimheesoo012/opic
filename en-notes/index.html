@@ -172,6 +172,8 @@ ul.fn .fk{font-weight:600}ul.fn .fk b{font-weight:700;color:inherit}
 .xr{font-size:14.5px;line-height:1.55;margin-top:4px;padding-left:10px;border-left:2px solid var(--ln)}.xr .was{color:var(--mu);text-decoration:line-through}
 .hab{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:14.5px;text-decoration:none}
 .hab span{font-size:12.5px;font-weight:700;color:var(--bad);flex:none}.hab em{font-style:normal;color:var(--mu);font-size:13px;margin-left:auto;flex:none}.hab::after{content:"›";color:var(--mu);font-size:18px}
+.iv{margin:14px 0 0;padding:12px 14px;border-radius:12px;border:1.5px solid var(--ac);background:var(--acbg)}.ivh{font-size:12.5px;font-weight:700;color:var(--ac);margin-bottom:4px}
+.ive{font-size:16.5px;font-weight:600;line-height:1.5;color:var(--ink)}.iv .ko{margin-top:6px}
 </style>
 </head>
 <body>
@@ -343,11 +345,14 @@ function body(c,inP){const ok=isOk(c),asr=isAsr(c);let h='';
   const FN=(c.fn||[]).map(t=>{const i=t.indexOf(': '),hd=i>0?t.slice(0,i):t,rs=i>0?t.slice(i+2):'';const a=hd.indexOf('→');
     const bs=(a>=0?hd.slice(a):hd).match(/<b>([^<]*)<\/b>/g)||[];const tg=bs.length?bs[bs.length-1].replace(/<\/?b>/g,''):'';
     return {hd,rs,was:a>=0?hd.slice(0,a).replace(/<\/?b>/g,'').trim():'',tg:nrm(tg),del:/뺌\s*$/.test(hd.replace(/<[^>]+>/g,'')),used:false}});
-  const xr=p=>{const k=' '+nrm(p[0])+' ';return FN.filter(f=>!f.used&&!f.del&&f.tg&&f.tg.length>=2&&k.includes(' '+f.tg+' ')&&(f.used=true)).map(f=>`<div class="xr">${f.was?`<span class="was">${esc(f.was)}</span> → `:''}${rich(f.rs)}</div>`).join('')};
-  const nxH=nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div>${xr(p)}</div>`).join('');
+  const NK=nx.map(p=>' '+nrm(p[0])+' '),AS=nx.map(()=>[]);
+  FN.forEach(f=>{if(f.del||!f.tg||f.tg.length<2)return;const t=' '+f.tg+' ';let j=NK.findIndex(k=>k.includes(t));
+    if(j<0)j=NK.findIndex(k=>k.trim().split(' ').length>=2&&t.includes(k));if(j>=0){AS[j].push(f);f.used=true}});
+  const nxH=nx.map((p,j)=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div>${AS[j].map(f=>`<div class="xr">${f.was?`<span class="was">${esc(f.was)}</span> → `:''}${rich(f.rs)}</div>`).join('')}</div>`).join('');
   const rest=FN.filter(f=>!f.used);
   if(rest.length)h+=`<ul class="why fn">${rest.map(f=>`<li><span class="fk">${rich(f.hd)}</span>${f.rs?'<br>'+rich(f.rs):''}</li>`).join('')}</ul>`;
   if(nx.length)h+=`<div class="xp">${nxH}</div>`;
+  if(c.iv)h+=`<div class="iv"><div class="ivh">면접이라면</div><div class="ive">${esc(c.iv[0])}${sayB(c.iv[0])}${starS(c.iv[0],c.iv[1])}</div><div class="ko">${esc(c.iv[1])}</div></div>`;
   if(c.rk&&c.r>=2)h+=`<a class="hab" href="#weak/${esc(c.rk)}"><span>반복 실수</span>${esc(c.rt)}<em>${c.r}개 수업</em></a>`;
   if(showTip)h+=`<div class="tip">${brk(rich(c.w))}</div>`;
   if(asr)h+=fixBox(c);
