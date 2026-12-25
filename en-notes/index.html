@@ -235,15 +235,23 @@ const sameRow=c=>{const T=ERRT(c);return T.length?`<div class="same">${T.map(t=>
 
 /* ---------- 연습 고르기 ---------- */
 const pool=()=>D.cards.filter(c=>c.n&&!c.sm&&!isAsr(c));
-function pickSpeak(n){const t=DAY(),P=pool();
-  const due=P.filter(c=>st.c[c.id]&&st.c[c.id].d<=t).sort((a,b)=>st.c[a.id].d-st.c[b.id].d);
-  const fresh=P.filter(c=>!st.c[c.id]).sort((a,b)=>(LI[b.l].i-LI[a.l].i)||((isOk(a)?1:0)-(isOk(b)?1:0)));
-  const out=[...due.slice(0,3),...fresh].slice(0,n);if(out.length<n)out.push(...due.slice(3,3+n-out.length));return out.map(c=>c.id)}
+let TGW=null;const prC={};
+function prio(c){if(prC[c.id]!=null)return prC[c.id];
+  if(!TGW){TGW={};const R=new Set(LS.slice(-5).map(l=>l.id)),n={};D.cards.forEach(x=>{if(R.has(x.l)&&!isAsr(x))ERRT(x).forEach(t=>n[t]=(n[t]||0)+1)});const m=Math.max(1,...Object.values(n));for(const t in n)TGW[t]=n[t]/m}
+  const tw=ERRT(c).reduce((a,t)=>a+(TGW[t]||0),0);
+  return prC[c.id]=3*Math.min(c.r||0,6)+2*tw+2*LI[c.l].i/Math.max(1,LS.length-1)-(isOk(c)?20:0)}
+function pickSpeak(n,ex){const t=DAY(),X=new Set(ex||[]),P=pool().filter(c=>!X.has(c.id)),by=(a,b)=>prio(b)-prio(a);
+  const again=P.filter(c=>st.c[c.id]&&st.c[c.id].b===0&&st.c[c.id].d<=t).sort(by);
+  const due=P.filter(c=>st.c[c.id]&&st.c[c.id].b>0&&st.c[c.id].d<=t).sort((a,b)=>st.c[a.id].d-st.c[b.id].d);
+  const fresh=P.filter(c=>!st.c[c.id]).sort(by);
+  const out=[],cap={};const add=(c,free)=>{if(out.length>=n||out.includes(c))return;const g=c.rh,lk='l'+c.l;if(!free){if((g!=null&&(cap[g]||0)>=2)||(cap[lk]||0)>=3)return;if(g!=null)cap[g]=(cap[g]||0)+1;cap[lk]=(cap[lk]||0)+1}out.push(c)};
+  again.slice(0,Math.ceil(n/2)).forEach(c=>add(c));due.slice(0,3).forEach(c=>add(c));fresh.forEach(c=>add(c));[...again,...due,...fresh].forEach(c=>add(c,1));
+  return out.map(c=>c.id)}
 const focusKey=()=>st.focus&&WI[st.focus]?st.focus:W[DAY()%4].key;
 function pickAp(key,n){const t=DAY(),L=appl(WI[key]);
   return [...L.filter(x=>st.c[x.id]&&st.c[x.id].d<=t),...L.filter(x=>!st.c[x.id]),...L.filter(x=>st.c[x.id]&&st.c[x.id].d>t)].slice(0,n).map(x=>x.id)}
 function plan(){const t=DAY();if(st.day&&st.day.k===t&&st.day.ids.every(id=>CI[id]||AP[id]))return st.day;
-  st.day={k:t,ids:[...pickSpeak(5),...pickAp(focusKey(),3)],done:[],f:focusKey()};saveLocal();return st.day}
+  st.day={k:t,ids:[...pickSpeak(9),...pickAp(focusKey(),3)],done:[],f:focusKey()};saveLocal();return st.day}
 function mark(id,ok){const t=DAY(),o=st.c[id]||{b:0,n:0},b=ok?Math.min((o.b||0)+1,6):0;
   st.c[id]={b,d:t+(ok?IV[b]:1),n:(o.n||0)+1,t:Date.now()};st.log[t]=(st.log[t]||0)+1;
   if(st.day&&st.day.k===t&&st.day.ids.includes(id)&&!st.day.done.includes(id))st.day.done.push(id);save()}
@@ -338,6 +346,8 @@ function vPractice(){
   if(!P._ids&&(P.mode==='all'||P.mode==='done')){const pl=pool().filter(x=>P.les==='all'||x.l===P.les);tot=pl.length;known=pl.filter(x=>st.c[x.id]&&st.c[x.id].b>0).length}
   h+=`<div class="bar" style="margin:8px 0 4px"><i style="width:${tot?Math.round(known/tot*100):0}%"></i></div>`;
   if(!ids.length){app.innerHTML=h+`<p class="empty">${P.mode==='again'?'다시 볼 문장이 없어요.':P.mode==='done'?'아직 없어요.':'문장이 없어요.'}</p>`;hookP();return}
+  if(P.mode==='today'&&!P._ids&&p.done.length>=p.ids.length){app.innerHTML=h+`<div class="card" style="background:var(--goodbg);border-color:transparent"><b style="color:var(--good)">오늘의 복습을 다 했어요.</b> <span class="sm">${p.ids.length}문장</span><div class="btns"><button class="btn" id="more">6문장 더</button></div></div>`;hookP();
+    $('more').onclick=()=>{const add=pickSpeak(6,p.ids);if(!add.length)return;p.ids.push(...add);save();P.i=p.ids.length-add.length;P.shown=false;P.tx='';render()};return}
   const id=ids[P.i],c=CI[id],a=AP[id];
   h+=`<div class="card stud"${c?` data-cid="${esc(c.id)}"`:''}>${c?qHead(c,lname(c.l),''):`<div class="sm mu">${esc(a.ctx)}</div>`}<div class="q">${esc(c?c.nk:a.ko)}</div>`;
   if(!P.shown)h+=wrUI();
@@ -345,7 +355,6 @@ function vPractice(){
   else h+=mineH()+`<div class="ans">${esc(a.en)}${sayB(a.en)}</div>${a.note?`<div class="tip">${esc(a.note)}</div>`:''}`;
   if(P.shown)h+=`<div class="btns"><button class="btn" id="re">다시 볼래요</button><button class="btn pri" id="ok">외웠어요</button></div>`;
   h+=`</div><div class="btns"><button class="btn" id="prev">이전</button><button class="btn" id="next">다음</button></div>`;
-  if(P.mode==='today'&&p.done.length>=p.ids.length)h=`<div class="card" style="background:var(--goodbg);border-color:transparent"><b style="color:var(--good)">오늘의 복습을 다 했어요.</b> <span class="sm">${p.ids.length}문장</span></div>`+h;
   app.innerHTML=h;hookP();hookW();
   if($('show'))$('show').onclick=()=>{if($('tx'))P.tx=$('tx').value;addTry(id);P.shown=true;render();speak(c?c.n:a.en)};
   const nx=ok=>{mark(id,ok);P.shown=false;P.tx='';if(P.mode==='today'&&!P._ids){const u=und(P.i+1);P.i=u>=0?u:P.i+1}else if(!P._ids&&((P.mode==='again'&&ok)||(P.mode==='all'&&ok)||(P.mode==='done'&&!ok))){}else P.i++;render()};
