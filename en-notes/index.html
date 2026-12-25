@@ -73,7 +73,8 @@ input[type=search]{width:100%}
 .tip{font-size:14.5px;background:var(--soft);border-radius:10px;padding:9px 12px;margin:10px 0 0}.tip b{color:inherit}
 .xp{margin:12px 0 0;border-top:1px solid var(--ln)}.xi{padding:9px 0;border-bottom:1px solid var(--ln)}.xi .k{font-weight:700;font-size:15.5px}.xi .v{font-size:14.5px;color:var(--mu);margin-top:1px}
 .mk{background:var(--soft);border-radius:12px;padding:10px 14px 12px;margin:14px 0 0}.mk .h{font-size:12.5px;font-weight:700;color:var(--mu);margin:6px 0 0}.mk .h:first-child{margin-top:0}
-.ar{color:var(--mu);font-size:15px;line-height:1;margin:4px 0 3px}
+.ar{color:var(--mu);font-size:15px;line-height:1;margin:6px 0 4px}.ar.big{font-size:18px;margin:8px 0 6px 6px}
+.mine{border-left:3px solid var(--ln);padding-left:10px;margin:0 0 12px}
 .btns .ic{flex:0 0 52px;font-size:19px;padding:0}.btns .ic.on{border-color:var(--ac);color:var(--ac)}
 .stud textarea{width:100%;font:inherit;font-size:17px;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--card);color:var(--ink);resize:vertical}
 .stud textarea:focus{outline:2px solid var(--ac);outline-offset:0;border-color:transparent}
@@ -280,14 +281,25 @@ const qHead=(c,date,tg)=>`<div class="qh"><div class="qq"><div class="qe">${esc(
 const addTry=id=>{const t=(P.tx||'').trim();if(!t)return;st.tries=st.tries||{};const a=st.tries[id]||(st.tries[id]=[]);if(a.length&&a[a.length-1].s===t)return;a.push({t:Date.now(),s:t});save()};
 const triesH=(id,skipLast)=>{const a=((st.tries||{})[id]||[]).slice(0,skipLast?-1:undefined);if(!a.length)return '';const f=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
   return `<details class="tries"><summary>✎ ${a.length}</summary>${a.map(x=>`<div class="tr"><span class="d">${f(x.t)}</span><span>${esc(x.s)}</span></div>`).join('')}</details>`};
-function tail(c){const ok=isOk(c),asr=isAsr(c);let h='';
-  if(c.nx&&c.nx.length)h+=`<div class="xp">${c.nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div></div>`).join('')}</div>`;
-  if(asr)return h+fixBox(c);
-  if(!ok){const why=(c.e&&c.e.length)?c.e:(c.nt||[]).map(p=>`<b>${p[0]}</b> ${p[1]}`);
-    h+=`<div class="mk"><div class="said">${c.od?rich(c.od):esc(c.o)}</div><div class="ar" aria-hidden="true">↓</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}${starS(c.f,c.nk)}</div>${why.length?`<ul class="why">${why.map(t=>`<li>${brk(rich(t))}</li>`).join('')}</ul>`:''}${c.w?`<div class="tip">${brk(rich(c.w))}</div>`:''}${sameRow(c)}</div>`}
-  else{if(c.w)h+=`<div class="tip">${rich(c.w)}</div>`;h+=sameRow(c)}
+const nrm=t=>String(t).replace(/<[^>]+>/g,' ').replace(/~/g,' ').toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+function body(c,inP){const ok=isOk(c),asr=isAsr(c);let h='';
+  const why=(!ok&&!asr)?((c.e&&c.e.length)?c.e:(c.nt||[]).map(p=>`<b>${p[0]}</b> ${p[1]}`)):[];
+  const stm=t=>' '+nrm(t).split(' ').map(w=>w.length>3?w.replace(/(ing|ed|es|s)$/,'').replace(/e$/,''):w).join(' ')+' ';
+  const eS=stm(why.join(' '));
+  const tipKey=c.w?((String(c.w).match(/<b>([^<]*)<\/b>/)||[])[1]||''):'';
+  const showTip=c.w&&!(tipKey&&nrm(tipKey).length>=4&&eS.includes(stm(tipKey)));
+  const used=eS+(showTip?stm(c.w):'');
+  const nx=(c.nx||[]).filter(p=>{const k=stm(p[0]);return !(k.trim().length>=4&&used.includes(k))});
+  const natB=`<div class="${inP?'ans':'nat'}">${natH(c)}${sayB(c.n)}${starC(c)}</div>${inP?'':`<div class="ko">${esc(c.nk)}</div>`}`;
+  if(!ok&&!asr){const same=nrm(c.n)===nrm(c.f);
+    h+=`<div class="mk"><div class="said">${c.od?rich(c.od):esc(c.o)}</div>${why.length?`<ul class="why">${why.map(t=>`<li>${brk(rich(t))}</li>`).join('')}</ul>`:''}${same?'':`<div class="ar" aria-hidden="true">↓</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}${starS(c.f,c.nk)}</div>`}</div><div class="ar big" aria-hidden="true">↓</div>`}
+  else if(ok&&(c.sm||nrm(c.o)!==nrm(c.n)))h+=`<p class="said" style="margin:0 0 6px">${esc(c.o)}</p>`;
+  h+=natB;
+  if(nx.length)h+=`<div class="xp">${nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div></div>`).join('')}</div>`;
+  if(showTip)h+=`<div class="tip">${brk(rich(c.w))}</div>`;
+  if(asr)h+=fixBox(c);
+  h+=sameRow(c);
   let x='';
-  if(ok&&(c.sm||c.o!==c.f))x+=`<p class="said" style="margin:2px 0 6px">내가 한 말 · ${esc(c.o)}</p>`;
   if(c.k&&c.k.length)x+=c.k.map(p=>`<div class="pair"><div class="t">${esc(p[0])}${sayB(p[0])}${starS(p[0],p[1])}</div><div class="m">${esc(p[1])}</div></div>`).join('');
   if(c.v&&c.v.length)x+=c.v.map(p=>`<div class="pair"><div class="t">${esc(p[0])}${sayB(p[0])}${starS(p[0],p[1])}</div><div class="m">${esc(p[1])}</div></div>`).join('');
   if(c.u)x+=`<p class="sm mu">${esc(c.u)}</p>`;
@@ -296,7 +308,7 @@ function tail(c){const ok=isOk(c),asr=isAsr(c);let h='';
 function sc(c,showLes){
   const tg=isAsr(c)?'<span class="tag">녹취 불명확</span>':isOk(c)?'<span class="tag g">맞게 말했어요</span>':partAsr(c)?'<span class="tag">녹취 일부 짐작</span>':'';
   return `<div class="card${c.sm?' small':''}" data-cid="${esc(c.id)}">${qHead(c,showLes?lname(c.l):'',tg)}
-  <div class="nat">${natH(c)}${sayB(c.n)}${starC(c)}</div><div class="ko">${esc(c.nk)}</div>${tail(c)}${triesH(c.id)}</div>`}
+  ${body(c,false)}${triesH(c.id)}</div>`}
 
 /* ---------- 말하기 연습 ---------- */
 let P={mode:'today',les:'all',i:0,shown:false};
@@ -310,7 +322,7 @@ function deckIds(){const t=DAY();if(P._ids)return P._ids;
   if(P.mode==='weak')return pickAp(focusKey(),8);
   return c.map(x=>x.id)}
 const wrUI=()=>`${P.wr?`<textarea id="tx" rows="3" aria-label="써 보기">${esc(P.tx||'')}</textarea>`:''}<div class="btns" style="margin-top:0"><button class="btn pri" id="show">영어 보기</button><button class="btn ic${P.wr?' on':''}" id="wr" aria-label="써 보기">✎</button></div>`;
-const mineH=()=>P.tx&&P.tx.trim()?`<div class="mine">${esc(P.tx.trim())}</div><div class="ar" aria-hidden="true">↓</div>`:'';
+const mineH=()=>P.tx&&P.tx.trim()?`<div class="mine">✎ ${esc(P.tx.trim())}</div>`:'';
 function hookW(){if($('tx')){$('tx').oninput=e=>{P.tx=e.target.value};if(P.wf){$('tx').focus();P.wf=0}}
   if($('wr'))$('wr').onclick=()=>{if($('tx'))P.tx=$('tx').value;P.wr=!P.wr;P.wf=P.wr;render()};
   if($('show'))$('show').addEventListener('click',()=>{if($('tx'))P.tx=$('tx').value},true)}
@@ -329,7 +341,7 @@ function vPractice(){
   const id=ids[P.i],c=CI[id],a=AP[id];
   h+=`<div class="card stud"${c?` data-cid="${esc(c.id)}"`:''}>${c?qHead(c,lname(c.l),''):`<div class="sm mu">${esc(a.ctx)}</div>`}<div class="q">${esc(c?c.nk:a.ko)}</div>`;
   if(!P.shown)h+=wrUI();
-  else if(c)h+=triesH(id,!!(P.tx&&P.tx.trim()))+mineH()+`<div class="ans">${natH(c)}${sayB(c.n)}${starC(c)}</div>${tail(c)}`;
+  else if(c)h+=triesH(id,!!(P.tx&&P.tx.trim()))+mineH()+body(c,true);
   else h+=mineH()+`<div class="ans">${esc(a.en)}${sayB(a.en)}</div>${a.note?`<div class="tip">${esc(a.note)}</div>`:''}`;
   if(P.shown)h+=`<div class="btns"><button class="btn" id="re">다시 볼래요</button><button class="btn pri" id="ok">외웠어요</button></div>`;
   h+=`</div><div class="btns"><button class="btn" id="prev">이전</button><button class="btn" id="next">다음</button></div>`;
@@ -379,7 +391,8 @@ function vLessons(){
       h+=l.ap.map(a=>`<div class="card"><div style="font-weight:700">${esc(a.r)}</div><div class="sm mu" style="margin:2px 0 6px">${esc(a.why)}${a.g!=null?` · <a href="#weak/g${a.g}" style="color:var(--ac);font-weight:700">문제별 ${a.g+1}번 보기</a>`:''}</div>${a.s.map(p=>apRow(p)).join('')}</div>`).join('')}
   }
   app.innerHTML=h;if(qq)hlMark(app,qq);
-  $('q').oninput=e=>{q=e.target.value;const p=e.target.selectionStart;render();const n=$('q');n.focus();try{n.setSelectionRange(p,p)}catch(_){}};
+  $('q').addEventListener('compositionend',e=>{q=e.target.value;const p=e.target.selectionStart;render();const n=$('q');n.focus();try{n.setSelectionRange(p,p)}catch(_){}});
+  $('q').oninput=e=>{if(e.isComposing)return;q=e.target.value;const p=e.target.selectionStart;render();const n=$('q');n.focus();try{n.setSelectionRange(p,p)}catch(_){}};
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lsel=b.dataset.l;q='';render();scrollTo(0,0)});
   app.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{ltab[lsel]=b.dataset.tb;render(1)});
   app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{lf[lsel]=b.dataset.f;render(1)});
