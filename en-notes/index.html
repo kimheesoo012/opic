@@ -78,7 +78,7 @@ details.fx>summary::after{content:"＋";font-weight:400}details.fx[open]>summary
 .fixd{font-size:16px;font-weight:600}
 ul.why{margin:6px 0;padding-left:18px;font-size:14.5px}ul.why li{margin:3px 0}
 .pair{padding:5px 0}.pair .t{font-weight:600}.pair .m{font-size:14px;color:var(--mu)}
-.star{border:0;background:none;color:var(--mu);font-size:13.5px;min-height:36px;padding:0;margin-top:6px}
+.star{border:0;background:none;color:var(--mu);font-size:22px;line-height:1;min-height:36px;min-width:36px;padding:0;margin-top:4px}
 .star.on{color:var(--ac);font-weight:700}
 
 /* 연습 */
@@ -196,7 +196,7 @@ function mark(id,ok){const t=DAY(),o=st.c[id]||{b:0,n:0},b=ok?Math.min((o.b||0)+
 
 /* ---------- 문장 카드 (수업별) ---------- */
 const starOn=k=>st.star[k]&&st.star[k].on;
-const starB=(k,en,ko)=>`<button class="star${starOn(k)?' on':''}" data-star="${esc(k)}" data-en="${esc(en)}" data-ko="${esc(ko)}">${starOn(k)?'★ 외울 표현에 저장됨':'☆ 외울 표현에 저장'}</button>`;
+const starB=(k,en,ko)=>`<button class="star${starOn(k)?' on':''}" data-star="${esc(k)}" data-en="${esc(en)}" data-ko="${esc(ko)}" aria-label="외울 표현에 저장">${starOn(k)?'★':'☆'}</button>`;
 const nxp=c=>c.nx&&c.nx.length?`<div class="lab">표현 풀이</div>`+c.nx.map(p=>`<div class="pt"><div class="k">${esc(p[0])}</div><div class="v">${esc(p[1])}</div></div>`).join(''):'';
 function fixBox(c){const ok=isOk(c),asr=isAsr(c);let h='';
   if(asr)return `<details class="fx"><summary>녹취 보기</summary><p class="said">${esc(c.o)}</p>${(c.e||[]).map(t=>`<p class="sm">${rich(t)}</p>`).join('')}</details>`;
@@ -325,7 +325,7 @@ function vPhr(){
   if(ptab==='tx')h+=TX.length?LS.filter(l=>l.tx).reverse().map(l=>`<h3>${esc(l.d)} 수업</h3>`+l.tx.map((t,j)=>`<div class="card"><div class="nat" style="font-size:18px">${esc(t[0])}${sayB(t[0])}</div><div class="ko">${esc(t[1])}</div><div class="tip">${esc(t[2])}${t[5]?`<div class="sm mu" style="margin-top:4px">녹취에는 「${esc(t[5])}」로 적혔어요.</div>`:''}</div>
     <div class="lab">내 예문</div><div class="pair"><div class="t">${esc(t[3])}${sayB(t[3])}</div><div class="m">${esc(t[4])}</div></div>${starB('t:'+l.id+':'+j,t[0],t[1])}</div>`).join('')).join(''):'<p class="empty">아직 없어요.</p>';
   if(ptab==='sit')h+=D.phr.map((g,gi)=>`<h3>${esc(g[0])}</h3><div class="card">${g[1].map((p,pi)=>`<div class="pair"><div class="t">${esc(p[0])}${sayB(p[0])}</div><div class="m">${esc(p[1])}</div>${starB('p:'+gi+':'+pi,p[0],p[1])}</div>`).join('')}</div>`).join('');
-  if(ptab==='star')h+=S0.length?`<div class="card">${S0.map(([k,v])=>`<div class="pair"><div class="t">${esc(v.en)}${sayB(v.en)}</div><div class="m">${esc(v.ko)}</div><button class="star on" data-unstar="${esc(k)}">★ 저장 취소</button></div>`).join('')}</div>`:'<p class="empty">저장한 표현이 없어요.</p>';
+  if(ptab==='star')h+=S0.length?`<div class="card">${S0.map(([k,v])=>`<div class="pair"><div class="t">${esc(v.en)}${sayB(v.en)}</div><div class="m">${esc(v.ko)}</div><button class="star on" data-unstar="${esc(k)}" aria-label="저장 취소">★</button></div>`).join('')}</div>`:'<p class="empty">저장한 표현이 없어요.</p>';
   app.innerHTML=h;
   app.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{ptab=b.dataset.pt;render()});
   app.querySelectorAll('[data-unstar]').forEach(b=>b.onclick=()=>{const k=b.dataset.unstar;st.star[k]=Object.assign({},st.star[k],{on:false,t:Date.now()});save();render(1)})}
@@ -364,7 +364,7 @@ function vPracticeCustom(){if(!P._c)return vPractice();
 function route(){const h=decodeURIComponent(location.hash.slice(1)).split('/');R={v:h[0]||'practice',a:h[1]||null};if(R.v!=='practice')custom=null;render();scrollTo(0,0)}
 addEventListener('hashchange',route);
 app.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.preventDefault();e.stopPropagation();speak(b.dataset.say);return}
-  const s=e.target.closest('[data-star]');if(s){e.preventDefault();const k=s.dataset.star,on=!starOn(k);st.star[k]={on,en:s.dataset.en,ko:s.dataset.ko,t:Date.now()};save();s.classList.toggle('on',on);s.textContent=on?'★ 외울 표현에 저장됨':'☆ 외울 표현에 저장'}});
+  const s=e.target.closest('[data-star]');if(s){e.preventDefault();const k=s.dataset.star,on=!starOn(k);st.star[k]={on,en:s.dataset.en,ko:s.dataset.ko,t:Date.now()};save();s.classList.toggle('on',on);s.textContent=on?'★':'☆'}});
 addEventListener('claude:export',e=>{if(!D)return;e.detail.setRows('#app',D.cards.map(x=>({'수업':lname(x.l),'상황':x.c,'뜻':x.nk,'자연스러운 표현':x.n,'내가 한 말':x.o})))});
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{prep(d);route();initCloud()}).catch(()=>{const l=$('load');if(l)l.textContent='자료를 불러오지 못했어요. 새로고침해 주세요.'});
 }
