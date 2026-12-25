@@ -200,6 +200,11 @@ details.mx>summary{list-style:none;cursor:pointer}details.mx>summary::-webkit-de
 details.mx>summary .who{display:flex;justify-content:space-between;gap:14px}details.mx>summary .who::after{content:"＋";font-weight:400}details.mx[open]>summary .who::after{content:"－"}
 .mxi{margin-top:9px;padding-top:9px;border-top:1px dashed var(--ln)}.mxi .ml{font-size:12.5px;font-weight:700;color:var(--mu);margin-top:8px}.mxi .ml:first-child{margin-top:0}
 .mxi .mf{font-size:15.5px;line-height:1.6}.mxi .mf+.mf,.mxi .mn+.mn{margin-top:6px}.mxi .mn{font-size:16.5px;font-weight:700;line-height:1.55;color:var(--ink)}
+:root{--gb:light-dark(#eaf2fe,#16293f);--gl:light-dark(#1d5fc4,#8dbcff);--wb:light-dark(#fff4e0,#33270f);--wl:light-dark(#a35a00,#f3bd6a);--xb:light-dark(#f1ecfd,#261f40);--xl:light-dark(#6a3fc9,#bca6f7)}
+.sec.g,.sec.w,.sec.x{padding:11px 14px 12px;font-size:15.5px;line-height:1.7;border-radius:12px}.sec.g{background:var(--gb)}.sec.w{background:var(--wb)}.sec.x{background:var(--xb)}
+.sec.g h5{color:var(--gl)}.sec.w h5{color:var(--wl)}.sec.x h5{color:var(--xl)}.sec.g .ew{color:var(--gl);font-weight:600}.sec.w .ew{color:var(--wl);font-weight:600}
+.sec .ba{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:2px 0 5px;font-weight:600}.sec .ba i{font-style:normal;color:var(--mu)}.sec.w .xr+.xr{margin-top:12px}
+.sec .xe{font-size:16px;font-weight:600}.sec .xk{font-size:14.5px;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -368,6 +373,10 @@ const addTry=id=>{const t=(P.tx||'').trim();if(!t)return;st.tries=st.tries||{};c
 const triesH=(id,skipLast)=>{const a=((st.tries||{})[id]||[]).slice(0,skipLast?-1:undefined);if(!a.length)return '';const f=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
   return `<details class="tries"><summary>✎ ${a.length}</summary>${a.map(x=>`<div class="tr"><span class="d">${f(x.t)}</span><span>${esc(x.s)}</span></div>`).join('')}</details>`};
 const nrm=t=>String(t).replace(/<[^>]+>/g,' ').replace(/~/g,' ').toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+const enC=h=>String(h).replace(/(<[^>]+>)|(&(?!#39;)[a-z#0-9]+;)|([A-Za-z](?:[A-Za-z0-9 ,\/~+-]|&#39;)*[A-Za-z0-9]|[A-Za-z])/g,(m,a,b,w)=>w?`<span class="ew">${w}</span>`:m);
+const secG=rs=>rs?`<div class="sec g"><h5>문법·용법</h5>${enC(brk(esc(rs)))}</div>`:'';
+const secW=L=>L.length?`<div class="sec w"><h5>고친 문장에서 바꾼 이유</h5>${L.map(f=>{const nw=f.hd.split('→').pop().replace(/<[^>]+>/g,'').trim();return `<div class="xr">${f.was?`<div class="ba"><del>${esc(f.was)}</del><i>→</i><ins>${esc(nw)}</ins></div>`:''}${enC(rich(f.rs))}</div>`}).join('')}</div>`:'';
+const secX=x=>x?`<div class="sec x"><h5>예문</h5><div class="xe">${esc(x[0])}${starS(x[0],x[1])}</div><div class="xk">${esc(x[1])}</div></div>`:'';
 function body(c,inP,lz){const ok=isOk(c),asr=isAsr(c);let h='';
   const why=(!ok&&!asr)?((c.e&&c.e.length)?c.e:(c.nt||[]).map(p=>`<b>${p[0]}</b> ${p[1]}`)):[];
   const stm=t=>' '+nrm(t).split(' ').map(w=>w.length>3?w.replace(/(ing|ed|es|s)$/,'').replace(/e$/,''):w).join(' ')+' ';
@@ -389,7 +398,7 @@ function body(c,inP,lz){const ok=isOk(c),asr=isAsr(c);let h='';
   FN.forEach(f=>{if(f.del||!f.tg||f.tg.length<2)return;const t=' '+f.tg+' ';let j=NK.findIndex(k=>k.includes(t));
     if(j<0)j=NK.findIndex(k=>k.trim().split(' ').length>=2&&t.includes(k));if(j>=0){AS[j].push(f);f.used=true}});
   const nxH=nx.map((p,j)=>{const m=String(p[1]).match(/^「([^」]*)」\.?\s*([\s\S]*)$/),gl=m?m[1]:'',rs=m?m[2]:p[1];
-    return `<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div>${gl?`<div class="gl">${esc(gl)}</div>`:''}${rs?`<div class="sec"><h5>문법·용법</h5>${brk(esc(rs))}</div>`:''}${AS[j].length?`<div class="sec"><h5>고친 문장에서 바꾼 이유</h5>${AS[j].map(f=>`<div class="xr">${f.was?`<span class="was">${esc(f.was)}</span> → `:''}${rich(f.rs)}</div>`).join('')}</div>`:''}</div>`}).join('');
+    return `<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div>${gl?`<div class="gl">${esc(gl)}</div>`:''}${secG(rs)}${secW(AS[j])}${secX(p[2])}</div>`}).join('');
   const rest=FN.filter(f=>!f.used);
   const rH=rest.map(f=>`<li><b>${rich(f.hd).replace(/<\/?b>/g,'')}</b>${f.rs?'<br>'+rich(f.rs):''}</li>`).join('');
   if(h.includes('@@FNR@@')){h=h.replace('@@FNR@@',rest.length?`<ul class="why fnr">${rH}</ul>`:'')}
@@ -399,7 +408,7 @@ function body(c,inP,lz){const ok=isOk(c),asr=isAsr(c);let h='';
     const hab=c.rk&&c.r>=2?`<a class="hab" href="#weak/${esc(c.rk)}"><span>반복 실수</span>${esc(c.rt)}<em>${c.r}개 수업</em></a>`:'';
     const tip=showTip?`<div class="tip">${brk(rich(c.w))}</div>`:'',smr=sameRow(c),SIM=[...(c.k||[]),...(c.v||[])];
     const nxL=nx.map((p,j)=>{const m=String(p[1]).match(/^「([^」]*)」\.?\s*([\s\S]*)$/),gl=m?m[1]:'',rs=m?m[2]:p[1];
-      const inr=`${rs?`<div class="sec"><h5>문법·용법</h5>${brk(esc(rs))}</div>`:''}${AS[j].length?`<div class="sec"><h5>고친 문장에서 바꾼 이유</h5>${AS[j].map(f=>`<div class="xr">${f.was?`<span class="was">${esc(f.was)}</span> → `:''}${rich(f.rs)}</div>`).join('')}</div>`:''}`;
+      const inr=`${secG(rs)}${secW(AS[j])}${secX(p[2])}`;
       const hd=`<span class="k">${esc(p[0])}${starS(p[0],p[1])}</span>${gl?`<span class="gl">${esc(gl)}</span>`:''}`;
       return inr?`<details class="xd"><summary>${hd}</summary>${inr}</details>`:`<div class="xd nx">${hd}</div>`}).join('');
     const T=(lab,n,inr)=>`<details class="lz"><summary><span>${lab}${n?` <em>${n}</em>`:''}</span></summary><div class="lzb">${inr}</div></details>`;
