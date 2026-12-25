@@ -61,7 +61,7 @@ input[type=search]{width:100%}
 .empty{color:var(--mu);text-align:center;padding:36px 0}
 .tag{display:inline-block;font-size:12px;background:var(--acbg);color:var(--ac);border-radius:6px;padding:1px 8px}
 .tag.g{background:var(--goodbg);color:var(--good)}
-.lab{font-size:13px;font-weight:700;color:var(--ac);margin:14px 0 4px}
+.lab{font-size:12.5px;font-weight:700;color:var(--mu);margin:14px 0 4px}
 
 /* 문장 카드 */
 .ctx{font-size:13px;color:var(--mu);margin:0 0 6px;display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
@@ -69,8 +69,12 @@ input[type=search]{width:100%}
 .ko{font-size:15px;color:var(--mu);margin:4px 0 0}
 .small .nat{font-size:17px}
 .pt{border-left:3px solid var(--ac);padding:2px 0 2px 11px;margin:8px 0}.pt .k{font-weight:700;color:var(--ac)}.pt .v{font-size:14.5px}
-.tip{font-size:14.5px;background:var(--soft);border-radius:10px;padding:9px 12px;margin:10px 0 0}
-details.fx{background:var(--acbg);border-radius:12px;padding:2px 14px 6px;margin:12px 0 0}
+.tip{font-size:14.5px;background:var(--soft);border-radius:10px;padding:9px 12px;margin:10px 0 0}.tip b{color:inherit}
+.xp{margin:12px 0 0;border-top:1px solid var(--ln)}.xi{padding:9px 0;border-bottom:1px solid var(--ln)}.xi .k{font-weight:700;font-size:15.5px}.xi .v{font-size:14.5px;color:var(--mu);margin-top:1px}
+.mk{background:var(--soft);border-radius:12px;padding:10px 14px 12px;margin:14px 0 0}.mk .h{font-size:12.5px;font-weight:700;color:var(--mu);margin:6px 0 0}.mk .h:first-child{margin-top:0}
+.mk .tip{background:var(--card);margin-top:8px}.mk ul.why b{color:inherit}
+ins{background:var(--acbg);border-radius:4px;padding:0 3px}
+details.fx{background:none;border:1px solid var(--ln);border-radius:12px;padding:2px 14px 6px;margin:12px 0 0}
 details.fx>summary{list-style:none;cursor:pointer;color:var(--ac);font-weight:700;font-size:14.5px;min-height:42px;display:flex;align-items:center;justify-content:space-between}
 details.fx>summary::-webkit-details-marker{display:none}
 details.fx>summary::after{content:"＋";font-weight:400}details.fx[open]>summary::after{content:"－"}
@@ -230,10 +234,23 @@ function fixBox(c){const ok=isOk(c),asr=isAsr(c);let h='';
   if(c.u)h+=`<p class="sm mu">쓰는 상황 · ${esc(c.u)}</p>`;
   if(!h)return '';
   return `<details class="fx"><summary>${ok?'해설 보기':'고친 문장 · 해설 보기'}</summary>${h}</details>`}
+function tail(c){const ok=isOk(c),asr=isAsr(c);let h='';
+  if(c.nx&&c.nx.length)h+=`<div class="xp">${c.nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}</div><div class="v">${esc(p[1])}</div></div>`).join('')}</div>`;
+  if(asr)return h+fixBox(c);
+  if(!ok){const why=(c.e&&c.e.length)?c.e:(c.nt||[]).map(p=>`<b>${p[0]}</b> ${p[1]}`);
+    h+=`<div class="mk"><div class="h">내가 한 말</div><div class="said">${c.od?rich(c.od):esc(c.o)}</div><div class="h">고친 문장</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}</div>${why.length?`<ul class="why">${why.map(t=>`<li>${rich(t)}</li>`).join('')}</ul>`:''}${c.w?`<div class="tip">${rich(c.w)}</div>`:''}${sameRow(c)}</div>`}
+  else{if(c.w)h+=`<div class="tip">${rich(c.w)}</div>`;h+=sameRow(c)}
+  let x='';
+  if(ok&&(c.sm||c.o!==c.f))x+=`<p class="said" style="margin:2px 0 6px">내가 한 말 · ${esc(c.o)}</p>`;
+  if(c.k&&c.k.length)x+=`<div class="lab">통째로 외우기</div>`+c.k.map(p=>`<div class="pair"><div class="t">${esc(p[0])}${sayB(p[0])}</div><div class="m">${esc(p[1])}</div></div>`).join('');
+  if(c.v&&c.v.length)x+=`<div class="lab">바꿔 말하기</div>`+c.v.map(p=>`<div class="pair"><div class="t">${esc(p[0])}${sayB(p[0])}</div><div class="m">${esc(p[1])}</div></div>`).join('');
+  if(c.u)x+=`<p class="sm mu">쓰는 상황 · ${esc(c.u)}</p>`;
+  if(x)h+=`<details class="fx"><summary>더 연습하기</summary>${x}</details>`;
+  return h}
 function sc(c,showLes){
   const tg=isAsr(c)?'<span class="tag">녹취 불명확</span>':isOk(c)?'<span class="tag g">맞게 말했어요</span>':partAsr(c)?'<span class="tag">녹취 일부 짐작</span>':'';
   return `<div class="card${c.sm?' small':''}"><div class="ctx"><span>${showLes?esc(lname(c.l))+' · ':''}${esc(c.c)}</span>${tg}</div>
-  <div class="nat">${esc(c.n)}${sayB(c.n)}</div><div class="ko">${esc(c.nk)}</div>${nxp(c)}${c.w?`<div class="tip">${rich(c.w)}</div>`:''}${sameRow(c)}${fixBox(c)}${starB('c:'+c.id,c.n,c.nk)}</div>`}
+  <div class="nat">${esc(c.n)}${sayB(c.n)}</div><div class="ko">${esc(c.nk)}</div>${tail(c)}${starB('c:'+c.id,c.n,c.nk)}</div>`}
 
 /* ---------- 말하기 연습 ---------- */
 let P={mode:'today',les:'all',i:0,shown:false};
@@ -255,7 +272,7 @@ function vPractice(){
   const id=ids[P.i],c=CI[id],a=AP[id];
   h+=`<div class="card stud"><div class="sm mu">${c?esc(lname(c.l))+' · '+esc(c.c):esc(a.ctx)}</div><div class="q">${esc(c?c.nk:a.ko)}</div>`;
   if(!P.shown)h+=`<button class="btn pri" id="show" style="width:100%">영어 보기</button>`;
-  else if(c)h+=`<div class="ans">${esc(c.n)}${sayB(c.n)}</div>${nxp(c)}${c.w?`<div class="tip">${rich(c.w)}</div>`:''}${sameRow(c)}${fixBox(c)}`;
+  else if(c)h+=`<div class="ans">${esc(c.n)}${sayB(c.n)}</div>${tail(c)}`;
   else h+=`<div class="ans">${esc(a.en)}${sayB(a.en)}</div>${a.note?`<div class="tip">${esc(a.note)}</div>`:''}`;
   if(P.shown)h+=`<div class="btns"><button class="btn" id="re">다시 볼래요</button><button class="btn pri" id="ok">외웠어요</button></div>`;
   h+=`</div><div class="btns"><button class="btn" id="prev">이전</button><button class="btn" id="next">다음</button></div>`;
