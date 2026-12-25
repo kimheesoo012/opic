@@ -213,6 +213,9 @@ u{text-decoration:underline dotted 2px var(--wl);text-underline-offset:4px;color
 .fixd ins,.mf ins{color:var(--fx);background:var(--fxbg)}
 .said s{text-decoration:none}
 details.wy{margin:8px 0}details.wy>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--ln);border-radius:999px;background:var(--card);font-size:13.5px;font-weight:600;color:var(--ac)}details.wy>summary::-webkit-details-marker{display:none}details.wy>summary::after{content:"＋";font-weight:400}details.wy[open]>summary::after{content:"－"}
+.seek{position:relative;height:32px;margin:2px 0;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.seek .st{position:absolute;left:0;right:0;top:12px;height:8px;border-radius:4px;background:var(--ln);overflow:hidden}.seek .st i{display:block;height:100%;background:var(--ok)}
+.seek b{position:absolute;top:8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--ac);border:2px solid var(--card);box-shadow:0 1px 3px #0004}.seek:hover .st{height:10px;top:11px}
+.seek span{position:absolute;bottom:32px;padding:4px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;z-index:5}
 </style>
 </head>
 <body>
@@ -461,6 +464,19 @@ const mineH=()=>P.tx&&P.tx.trim()?`<div class="mine">✎ ${esc(P.tx.trim())}</di
 function hookW(){if($('tx')){$('tx').oninput=e=>{P.tx=e.target.value};if(P.wf){$('tx').focus();P.wf=0}}
   if($('wr'))$('wr').onclick=()=>{if($('tx'))P.tx=$('tx').value;P.wr=!P.wr;P.wf=P.wr;render()};
   if($('show'))$('show').addEventListener('click',()=>{if($('tx'))P.tx=$('tx').value},true)}
+const seekL=(ids,k)=>{const c=CI[ids[k]];return (c&&P.mode!=='today'&&!P._ids?lname(c.l)+' '+(LI[c.l].cards.indexOf(c)+1)+'/'+LI[c.l].cards.length+' · ':'')+(k+1)+'/'+ids.length};
+const seekP=(k,n)=>n>1?k/(n-1)*100:100;
+const seekH=ids=>ids.length?`<div class="seek" id="seek" role="slider" tabindex="0" aria-label="문장 위치" aria-valuemin="1" aria-valuemax="${ids.length}" aria-valuenow="${P.i+1}"><div class="st"><i style="width:${seekP(P.i,ids.length)}%"></i></div><b style="left:${seekP(P.i,ids.length)}%"></b><span hidden></span></div>`:'';
+function hookSeek(ids){const e=$('seek');if(!e)return;const n=ids.length,f=e.querySelector('i'),b=e.querySelector('b'),l=e.querySelector('span');let on=false;
+  const at=x=>{const r=e.getBoundingClientRect();return Math.round(Math.min(1,Math.max(0,(x-r.left)/r.width))*(n-1))};
+  const lab=k=>{l.hidden=false;l.textContent=seekL(ids,k);const w=l.offsetWidth,W=e.clientWidth;l.style.left=Math.min(W-w,Math.max(0,seekP(k,n)/100*W-w/2))+'px'};
+  const pos=k=>{f.style.width=b.style.left=seekP(k,n)+'%';lab(k)};
+  const go=k=>{if(k===P.i){pos(k);l.hidden=true;return}stopSay();P.i=k;P.shown=false;P.qs=false;P.qv=false;P.tx='';render(1)};
+  e.onpointerdown=v=>{on=true;try{e.setPointerCapture(v.pointerId)}catch(_){}pos(at(v.clientX))};
+  e.onpointermove=v=>{if(on)pos(at(v.clientX));else if(v.pointerType==='mouse')lab(at(v.clientX))};
+  e.onpointerup=v=>{if(on){on=false;go(at(v.clientX))}};
+  e.onpointercancel=()=>{on=false;pos(P.i);l.hidden=true};e.onpointerleave=()=>{if(!on)l.hidden=true};
+  e.onkeydown=v=>{const d={ArrowRight:1,ArrowLeft:-1,PageDown:10,PageUp:-10}[v.key];if(!d)return;v.preventDefault();go(Math.min(n-1,Math.max(0,P.i+d)));const z=$('seek');if(z)z.focus()}}
 function vPractice(){
   const ids=deckIds(),p=plan(),t=DAY();if(P.i>=ids.length)P.i=0;
   const und=f=>{for(let k=0;k<ids.length;k++){const j=(f+k)%ids.length;if(!p.done.includes(ids[j]))return j}return -1};
@@ -469,9 +485,7 @@ function vPractice(){
   const fw=WI[focusKey()];
   let h=`<div class="chips">${P._ids?`<button class="on">같은 실수 ${P._ids.length}</button>`:''}${[['today',`오늘의 복습 ${p.done.length}/${p.ids.length}`],['all','전체 문장'],['again','다시 볼 문장'],['done',`암기 완료 ${pool().filter(x=>isM(st.c[x.id])).length}`],['weak',`${fw.s} 응용`]].map(m=>`<button data-m="${m[0]}" class="${!P._ids&&P.mode===m[0]?'on':''}">${esc(m[1])}</button>`).join('')}</div>`;
   if(!P._ids&&(P.mode==='all'||P.mode==='again'||P.mode==='done'))h+=`<select id="les" aria-label="수업 고르기" style="width:100%;margin-bottom:6px">${opts}</select>`;
-  let known=ids.filter(id=>isM(st.c[id])).length,tot=ids.length;
-  if(!P._ids&&(P.mode==='all'||P.mode==='done')){const pl=pool().filter(x=>P.les==='all'||x.l===P.les);tot=pl.length;known=pl.filter(x=>isM(st.c[x.id])).length}
-  h+=`<div class="bar" style="margin:8px 0 4px"><i style="width:${tot?Math.round(known/tot*100):0}%"></i></div>`;
+  h+=seekH(ids);
   if(!ids.length){app.innerHTML=h+`<p class="empty">${P.mode==='again'?'다시 볼 문장이 없어요.':P.mode==='done'?'아직 없어요.':'문장이 없어요.'}</p>`;hookP();return}
   if(P.mode==='today'&&!P._ids&&p.done.length>=p.ids.length){app.innerHTML=h+`<div class="card" style="background:var(--goodbg);border-color:transparent"><b style="color:var(--good)">오늘의 복습을 다 했어요.</b> <span class="sm">${p.ids.length}문장</span><div class="btns"><button class="btn" id="more">6문장 더</button></div></div>`;hookP();
     $('more').onclick=()=>{const add=pickSpeak(6,p.ids);if(!add.length)return;p.ids.push(...add);save();P.i=p.ids.length-add.length;P.shown=false;P.qs=false;P.qv=false;P.tx='';render()};return}
@@ -484,7 +498,7 @@ function vPractice(){
   else h+=mineH()+`<div class="ans">${esc(a.en)}${sayB(a.en)}</div>${a.note?`<div class="tip">${esc(a.note)}</div>`:''}`;
   if(P.shown)h+=`<div class="btns rate"><button class="btn" data-r="again">다시</button><button class="btn" data-r="d1">1일 뒤</button><button class="btn" data-r="d4">4일 뒤</button><button class="btn pri" data-r="ok">외웠어요</button></div>`;
   h+=`</div><div class="btns"><button class="btn" id="prev">이전</button><button class="btn" id="next">다음</button></div>`;
-  app.innerHTML=h;hookP();hookW();
+  app.innerHTML=h;hookP();hookW();hookSeek(ids);
   if($('qs'))$('qs').onclick=()=>{P.qs=true;render()};
   if($('qbl'))$('qbl').onclick=()=>{const q=qSay(c.c);if($('qbl').classList.contains('on')&&q)speak(q);P.qv=true;$('qbl').classList.add('on')};
   if(qOnly&&P._spk!==id){P._spk=id;const qs=qSay(c.c);if(qs)speak(qs)}
@@ -662,11 +676,11 @@ function vPracticeCustom(){if(!P._c)return vPractice();
   const ids=P._c;if(P.i>=ids.length){app.innerHTML=`<div class="card" style="background:var(--goodbg);border-color:transparent"><b style="color:var(--good)">다 했어요.</b> <span class="sm">${ids.length}문장</span></div><div class="btns"><button class="btn" id="again">한 번 더</button><button class="btn pri" id="end">말하기 연습으로</button></div>`;
     $('again').onclick=()=>{P.i=0;render()};$('end').onclick=()=>{custom=null;P={mode:'today',les:'all',i:0,shown:false};render()};return}
   const a=AP[ids[P.i]];
-  let h=`<div class="row"><button class="back" id="end">‹ 그만하기</button><span class="grow"></span><span class="sm mu">${P.i+1} / ${ids.length}</span></div><div class="bar" style="margin:4px 0 10px"><i style="width:${Math.round(P.i/ids.length*100)}%"></i></div>
+  let h=`<div class="row"><button class="back" id="end">‹ 그만하기</button><span class="grow"></span><span class="sm mu">${P.i+1} / ${ids.length}</span></div>${seekH(ids)}
   <div class="card stud"><div class="sm mu">응용 · ${esc(a.ctx)}</div><div class="q">${esc(a.ko)}</div>`;
   if(!P.shown)h+=wrUI();
   else h+=mineH()+`<div class="ans">${esc(a.en)}${sayB(a.en)}</div>${a.note?`<div class="tip">${esc(a.note)}</div>`:''}`+'<div class="btns rate"><button class="btn" data-r="again">다시</button><button class="btn" data-r="d1">1일 뒤</button><button class="btn" data-r="d4">4일 뒤</button><button class="btn pri" data-r="ok">외웠어요</button></div>';
-  app.innerHTML=h+'</div>';hookW();
+  app.innerHTML=h+'</div>';hookW();hookSeek(ids);
   $('end').onclick=()=>{custom=null;P={mode:'today',les:'all',i:0,shown:false};render()};
   if($('show'))$('show').onclick=()=>{if($('tx'))P.tx=$('tx').value;addTry(a.id);P.shown=true;render();speak(a.en)};
   const nx=r=>{mark(a.id,r);P.shown=false;P.qs=false;P.qv=false;P.tx='';P.i++;render()};app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>nx(b.dataset.r))}
