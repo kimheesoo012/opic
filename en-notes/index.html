@@ -160,7 +160,18 @@ details.hs .fixd{margin:2px 0 0}
 .rv{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;margin-top:8px}.rc{display:flex;flex-direction:column;align-items:center;min-width:0}
 .rc .rb{height:110px;width:70%;max-width:26px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}.rc .rb i{display:block;border-radius:4px;min-height:3px}
 .rc span{font-size:11.5px;color:var(--ink);height:16px;font-variant-numeric:tabular-nums}.rc em{font-style:normal;font-size:11px;color:var(--mu);height:14px;white-space:nowrap}
-ul.fn .fk{font-weight:600}ul.fn .fk b{font-weight:700}
+ul.fn .fk{font-weight:600}ul.fn .fk b{font-weight:700;color:inherit}
+:root{--uk:light-dark(#6a4ce2,#9887ef);--ukbg:light-dark(#efebfd,#262145);--ng:light-dark(#0a8a3a,#3fbf6a);--ngbg:light-dark(#e6f4ea,#173222)}
+.lnav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 2px}.lm{display:flex;align-items:center;gap:5px}.lmn{font-size:13px;color:var(--mu);margin-right:2px;min-width:26px}
+.ld{width:38px;height:38px;border-radius:50%;border:1.5px solid currentColor;font-size:14px;font-weight:600;padding:0;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.ld sup{font-size:9px;margin-left:1px}.ld.uk{color:var(--uk);background:var(--ukbg)}.ld.ng{color:var(--ng);background:var(--ngbg)}
+.ld.on.uk{background:var(--uk);color:#fff;border-color:var(--uk)}.ld.on.ng{background:var(--ng);color:#fff;border-color:var(--ng)}
+.td{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}.td.uk{background:var(--uk)}.td.ng{background:var(--ng)}
+.tlg{margin:6px 0 4px}.tlg i.td{width:9px;height:9px;border-radius:50%;margin-right:5px}
+.tch{font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;vertical-align:4px;margin-left:4px}.tch.uk{color:var(--uk);background:var(--ukbg)}.tch.ng{color:var(--ng);background:var(--ngbg)}
+.xr{font-size:14.5px;line-height:1.55;margin-top:4px;padding-left:10px;border-left:2px solid var(--ln)}.xr .was{color:var(--mu);text-decoration:line-through}
+.hab{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:14.5px;text-decoration:none}
+.hab span{font-size:12.5px;font-weight:700;color:var(--bad);flex:none}.hab em{font-style:normal;color:var(--mu);font-size:13px;margin-left:auto;flex:none}.hab::after{content:"›";color:var(--mu);font-size:18px}
 </style>
 </head>
 <body>
@@ -310,7 +321,7 @@ const nwC={};function natH(c){if(nwC[c.id])return nwC[c.id];
   W.forEach((w,x)=>{if(keep[x]){fl();out+=(out?' ':'')+esc(w)}else run.push(w)});fl();
   return nwC[c.id]=out}
 const qxH=c=>{const q=D.qx&&D.qx[c.c];if(!q)return '';return `<details class="qx"><summary>${esc(q[0])}</summary>${q[1]&&q[1].length?`<div class="xp">${q[1].map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div></div>`).join('')}</div>`:''}</details>`};
-const qHead=(c,date,tg)=>`<div class="qh"><div class="qq"><div class="qe">${esc(c.c)}</div>${qxH(c)}</div>${date||tg?`<div class="qm">${date?`<span class="qd">${esc(date)}</span>`:''}${tg||''}</div>`:''}</div>`;
+const qHead=(c,date,tg)=>`<div class="qh"><div class="qq"><div class="qe">${esc(c.c)}</div>${qxH(c)}</div>${date||tg?`<div class="qm">${date?`<span class="qd"><i class="td ${(LI[c.l]||{}).tc||'uk'}"></i>${esc(date)}</span>`:''}${tg||''}</div>`:''}</div>`;
 const addTry=id=>{const t=(P.tx||'').trim();if(!t)return;st.tries=st.tries||{};const a=st.tries[id]||(st.tries[id]=[]);if(a.length&&a[a.length-1].s===t)return;a.push({t:Date.now(),s:t});save()};
 const triesH=(id,skipLast)=>{const a=((st.tries||{})[id]||[]).slice(0,skipLast?-1:undefined);if(!a.length)return '';const f=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
   return `<details class="tries"><summary>✎ ${a.length}</summary>${a.map(x=>`<div class="tr"><span class="d">${f(x.t)}</span><span>${esc(x.s)}</span></div>`).join('')}</details>`};
@@ -326,10 +337,18 @@ function body(c,inP){const ok=isOk(c),asr=isAsr(c);let h='';
   const natB=`<div class="${inP?'ans':'nat'}">${natH(c)}${sayB(c.n)}${starC(c)}</div>${inP?'':`<div class="ko">${esc(c.nk)}</div>`}`;
   if(!ok&&!asr){const same=nrm(c.n)===nrm(c.f);
     const ul=L=>L&&L.length?`<ul class="why">${L.map(t=>`<li>${brk(rich(t))}</li>`).join('')}</ul>`:'';
-    h+=`<details class="hs"><summary><span class="said">${c.od?rich(c.od):esc(c.o)}</span></summary>${ul(why)}${same?'':`<div class="ar" aria-hidden="true">↓</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}${starS(c.f,c.nk)}</div>${c.fn&&c.fn.length?`<ul class="why fn">${c.fn.map(t=>{const i=t.indexOf(': ');return `<li>${i>0?`<span class="fk">${rich(t.slice(0,i))}</span><br>${rich(t.slice(i+2))}`:rich(t)}</li>`}).join('')}</ul>`:''}`}</details><div class="ar big" aria-hidden="true">↓</div>`}
+    h+=`<details class="hs"><summary><span class="said">${c.od?rich(c.od):esc(c.o)}</span></summary>${ul(why)}${same?'':`<div class="ar" aria-hidden="true">↓</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}${starS(c.f,c.nk)}</div>`}</details><div class="ar big" aria-hidden="true">↓</div>`}
   else if(ok&&(c.sm||nrm(c.o)!==nrm(c.n)))h+=`<p class="said" style="margin:0 0 6px">${esc(c.o)}</p>`;
   h+=natB;
-  if(nx.length)h+=`<div class="xp">${nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div></div>`).join('')}</div>`;
+  const FN=(c.fn||[]).map(t=>{const i=t.indexOf(': '),hd=i>0?t.slice(0,i):t,rs=i>0?t.slice(i+2):'';const a=hd.indexOf('→');
+    const bs=(a>=0?hd.slice(a):hd).match(/<b>([^<]*)<\/b>/g)||[];const tg=bs.length?bs[bs.length-1].replace(/<\/?b>/g,''):'';
+    return {hd,rs,was:a>=0?hd.slice(0,a).replace(/<\/?b>/g,'').trim():'',tg:nrm(tg),del:/뺌\s*$/.test(hd.replace(/<[^>]+>/g,'')),used:false}});
+  const xr=p=>{const k=' '+nrm(p[0])+' ';return FN.filter(f=>!f.used&&!f.del&&f.tg&&f.tg.length>=2&&k.includes(' '+f.tg+' ')&&(f.used=true)).map(f=>`<div class="xr">${f.was?`<span class="was">${esc(f.was)}</span> → `:''}${rich(f.rs)}</div>`).join('')};
+  const nxH=nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div>${xr(p)}</div>`).join('');
+  const rest=FN.filter(f=>!f.used);
+  if(rest.length)h+=`<ul class="why fn">${rest.map(f=>`<li><span class="fk">${rich(f.hd)}</span>${f.rs?'<br>'+rich(f.rs):''}</li>`).join('')}</ul>`;
+  if(nx.length)h+=`<div class="xp">${nxH}</div>`;
+  if(c.rk&&c.r>=2)h+=`<a class="hab" href="#weak/${esc(c.rk)}"><span>반복 실수</span>${esc(c.rt)}<em>${c.r}개 수업</em></a>`;
   if(showTip)h+=`<div class="tip">${brk(rich(c.w))}</div>`;
   if(asr)h+=fixBox(c);
   h+=sameRow(c);
@@ -373,20 +392,23 @@ function vPractice(){
   h+=`<div class="bar" style="margin:8px 0 4px"><i style="width:${tot?Math.round(known/tot*100):0}%"></i></div>`;
   if(!ids.length){app.innerHTML=h+`<p class="empty">${P.mode==='again'?'다시 볼 문장이 없어요.':P.mode==='done'?'아직 없어요.':'문장이 없어요.'}</p>`;hookP();return}
   if(P.mode==='today'&&!P._ids&&p.done.length>=p.ids.length){app.innerHTML=h+`<div class="card" style="background:var(--goodbg);border-color:transparent"><b style="color:var(--good)">오늘의 복습을 다 했어요.</b> <span class="sm">${p.ids.length}문장</span><div class="btns"><button class="btn" id="more">6문장 더</button></div></div>`;hookP();
-    $('more').onclick=()=>{const add=pickSpeak(6,p.ids);if(!add.length)return;p.ids.push(...add);save();P.i=p.ids.length-add.length;P.shown=false;P.tx='';render()};return}
+    $('more').onclick=()=>{const add=pickSpeak(6,p.ids);if(!add.length)return;p.ids.push(...add);save();P.i=p.ids.length-add.length;P.shown=false;P.qs=false;P.tx='';render()};return}
   const id=ids[P.i],c=CI[id],a=AP[id];
-  h+=`<div class="card stud"${c?` data-cid="${esc(c.id)}"`:''}>${c?qHead(c,lname(c.l),''):`<div class="sm mu">${esc(a.ctx)}</div>`}<div class="q">${esc(c?c.nk:a.ko)}</div>`;
-  if(!P.shown)h+=wrUI();
+  const qOnly=c&&!P.qs&&!P.shown;
+  h+=`<div class="card stud"${c?` data-cid="${esc(c.id)}"`:''}>${qOnly?`<div class="qh"><div class="qq"><div class="qe">${esc(c.c)}${sayB(c.c)}</div></div><div class="qm"><span class="qd"><i class="td ${(LI[c.l]||{}).tc||'uk'}"></i>${esc(lname(c.l))}</span></div></div><div class="btns"><button class="btn pri" id="qs">해석 보기</button></div>`:(c?qHead(c,lname(c.l),''):`<div class="sm mu">${esc(a.ctx)}</div>`)+`<div class="q">${esc(c?c.nk:a.ko)}</div>`}`;
+  if(qOnly){}
+  else if(!P.shown)h+=wrUI();
   else if(c)h+=triesH(id,!!(P.tx&&P.tx.trim()))+mineH()+body(c,true);
   else h+=mineH()+`<div class="ans">${esc(a.en)}${sayB(a.en)}</div>${a.note?`<div class="tip">${esc(a.note)}</div>`:''}`;
   if(P.shown)h+=`<div class="btns rate"><button class="btn" data-r="again">다시</button><button class="btn" data-r="d1">1일 뒤</button><button class="btn" data-r="d4">4일 뒤</button><button class="btn pri" data-r="ok">외웠어요</button></div>`;
   h+=`</div><div class="btns"><button class="btn" id="prev">이전</button><button class="btn" id="next">다음</button></div>`;
   app.innerHTML=h;hookP();hookW();
+  if($('qs'))$('qs').onclick=()=>{P.qs=true;render()};
   if($('show'))$('show').onclick=()=>{if($('tx'))P.tx=$('tx').value;addTry(id);P.shown=true;render();speak(c?c.n:a.en)};
-  const nx=r=>{mark(id,r);P.shown=false;P.tx='';if(P.mode==='today'&&!P._ids){const u=und(P.i+1);P.i=u>=0?u:P.i+1}else if(!P._ids&&((P.mode==='again'&&r!=='again')||(P.mode==='all'&&r==='ok')||(P.mode==='done'&&r!=='ok'))){}else P.i++;render()};
+  const nx=r=>{mark(id,r);P.shown=false;P.qs=false;P.tx='';if(P.mode==='today'&&!P._ids){const u=und(P.i+1);P.i=u>=0?u:P.i+1}else if(!P._ids&&((P.mode==='again'&&r!=='again')||(P.mode==='all'&&r==='ok')||(P.mode==='done'&&r!=='ok'))){}else P.i++;render()};
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>nx(b.dataset.r));
-  $('prev').onclick=()=>{P.i=(P.i-1+ids.length)%ids.length;P.shown=false;P.tx='';render()};
-  $('next').onclick=()=>{P.i=(P.i+1)%ids.length;P.shown=false;P.tx='';render()}}
+  $('prev').onclick=()=>{P.i=(P.i-1+ids.length)%ids.length;P.shown=false;P.qs=false;P.tx='';render()};
+  $('next').onclick=()=>{P.i=(P.i+1)%ids.length;P.shown=false;P.qs=false;P.tx='';render()}}
 function hookP(){app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{P={mode:b.dataset.m,les:P.les,i:0,shown:false};render()});
   if($('les'))$('les').onchange=e=>{P.les=e.target.value;P.i=0;P.shown=false;render()}}
 
@@ -402,10 +424,11 @@ function hlMark(root,t){const w=document.createTreeWalker(root,NodeFilter.SHOW_T
 function vLessons(){
   if(!lsel||!LI[lsel])lsel=LS[LS.length-1].id;const l=LI[lsel],pv=LS[l.i-1];const qq=q.trim().toLowerCase();
   let h=`<input id="q" type="search" placeholder="문장 찾기" value="${esc(q)}" aria-label="문장 찾기">
-  <div class="chips" style="margin-top:10px">${LS.slice().reverse().map(x=>`<button data-l="${esc(x.id)}" class="${!qq&&x.id===lsel?'on':''}">${esc(x.d)}</button>`).join('')}</div>`;
+  <div class="lnav">${[...new Set(LS.map(x=>x.mo))].map(m=>`<div class="lm"><span class="lmn">${m}월</span>${LS.filter(x=>x.mo===m).map(x=>`<button data-l="${esc(x.id)}" class="ld ${x.tc||'uk'}${!qq&&x.id===lsel?' on':''}" title="${esc(x.d)} · ${esc(x.t)}" aria-label="${esc(x.d)}">${x.da}${/b$/.test(x.id)?'<sup>2</sup>':''}</button>`).join('')}</div>`).join('')}</div>
+  <div class="lg tlg"><span><i class="td uk"></i>영국</span><span><i class="td ng"></i>나이지리아</span></div>`;
   if(qq){const c=D.cards.filter(x=>[x.n,x.nk,x.o,x.f,x.c,...(x.nx||[]).flat(),...(x.k||[]).flat(),...(x.v||[]).flat()].join(' ').replace(/<[^>]+>/g,'').toLowerCase().includes(qq));c.sort((x,y)=>(String(y.n+' '+y.nk).toLowerCase().includes(qq)?1:0)-(String(x.n+' '+x.nk).toLowerCase().includes(qq)?1:0));h+=`<p class="sm mu">${c.length}문장 찾음</p>`+c.slice(0,60).map(x=>{const t=String(x.n+' '+x.nk).toLowerCase();if(t.includes(qq))return sc(x,1);const src=[x.o,x.f,...(x.nx||[]).flat(),...(x.k||[]).flat(),...(x.v||[]).flat()].map(v=>String(v||'').replace(/<[^>]+>/g,''));const v=src.find(v=>v.toLowerCase().includes(qq))||'';const i=v.toLowerCase().indexOf(qq),a=Math.max(0,i-45),z=Math.min(v.length,i+qq.length+45);return sc(x,1).replace('<div class="ctx">',`<div class="snip">${a>0?'…':''}${esc(v.slice(a,z))}${z<v.length?'…':''}</div><div class="ctx">`)}).join('')+(c.length?'':'<p class="empty">찾은 문장이 없어요.</p>');}
   else{
-    h+=`<h2>${esc(l.d)} 수업</h2><p class="sub">${esc(l.t)} · ${l.cards.length}문장${l.min?' · '+l.min+'분':''}</p>
+    h+=`<h2>${esc(l.d)} 수업 <span class="tch ${l.tc||'uk'}">${l.tc==='ng'?'나이지리아':'영국'}</span></h2><p class="sub">${esc(l.t)} · ${l.cards.length}문장${l.min?' · '+l.min+'분':''}</p>
     <div class="mets${l.stat.share?'':' two'}"><div class="met"><div class="l">10단어당 교정</div><div class="v">${l.stat.e10.toFixed(1)}</div>${pv?`<div class="dl ${l.stat.e10<=pv.stat.e10?'up':'dn'}">${dl(l.stat.e10-pv.stat.e10)}</div>`:''}</div>
     <div class="met"><div class="l">맞게 말한 문장</div><div class="v">${l.stat.okp}%</div>${pv?`<div class="dl ${l.stat.okp>=pv.stat.okp?'up':'dn'}">${l.stat.okp-pv.stat.okp>=0?'+':'−'}${Math.abs(l.stat.okp-pv.stat.okp)}%p</div>`:''}</div>
     ${l.stat.share?`<div class="met"><div class="l">내 말 비중</div><div class="v">${l.stat.share}%</div></div>`:''}</div>`;
@@ -554,7 +577,7 @@ function vPracticeCustom(){if(!P._c)return vPractice();
   app.innerHTML=h+'</div>';hookW();
   $('end').onclick=()=>{custom=null;P={mode:'today',les:'all',i:0,shown:false};render()};
   if($('show'))$('show').onclick=()=>{if($('tx'))P.tx=$('tx').value;addTry(a.id);P.shown=true;render();speak(a.en)};
-  const nx=r=>{mark(a.id,r);P.shown=false;P.tx='';P.i++;render()};app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>nx(b.dataset.r))}
+  const nx=r=>{mark(a.id,r);P.shown=false;P.qs=false;P.tx='';P.i++;render()};app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>nx(b.dataset.r))}
 function route(){const h=decodeURIComponent(location.hash.slice(1)).split('/');R={v:h[0]||'practice',a:h[1]||null};if(R.v!=='practice')custom=null;render();scrollTo(0,0)}
 addEventListener('hashchange',route);
 app.addEventListener('click',e=>{const sm=e.target.closest('[data-same]');if(sm){e.preventDefault();sameBack=location.hash||'#practice';sameN=30;location.hash='#same/'+encodeURIComponent(sm.dataset.same);return}
@@ -565,7 +588,7 @@ const selCheck=()=>{const sel=getSelection();const t=sel&&!sel.isCollapsed?Strin
   if(!t||t.length>120||!/[A-Za-z]/.test(t)||/[가-힣]/.test(t)||!app.contains(sel.anchorNode)){selB.hidden=true;return}
   const card=sel.anchorNode.parentElement&&sel.anchorNode.parentElement.closest('[data-cid]');selT=t;selK=card?(CI[card.dataset.cid]||{}).nk||'':'';
   const r=sel.getRangeAt(0).getBoundingClientRect();const k=xk(t);selB.textContent=starOn(k)?'★':'☆';selB.classList.toggle('on',starOn(k));
-  selB.style.left=Math.max(8,Math.min(innerWidth-52,r.left+r.width/2-22))+'px';selB.style.top=(r.top>60?r.top-50:r.bottom+8)+'px';selB.hidden=false};
+  selB.style.left=Math.max(8,Math.min(innerWidth-52,r.left+r.width/2-22))+'px';selB.style.top=Math.min(innerHeight-52,r.bottom+10)+'px';selB.hidden=false};
 document.addEventListener('selectionchange',()=>{clearTimeout(selB._t);selB._t=setTimeout(selCheck,250)});
 addEventListener('scroll',()=>{selB.hidden=true},{passive:true});
 selB.addEventListener('mousedown',e=>e.preventDefault());
