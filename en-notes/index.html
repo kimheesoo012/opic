@@ -84,6 +84,8 @@ details.qx{margin:3px 0 0}details.qx>summary{list-style:none;cursor:pointer;font
 details.qx>summary::-webkit-details-marker{display:none}details.qx>summary::after{content:"＋";flex:none}details.qx[open]>summary::after{content:"－"}
 details.qx[open]{background:var(--soft);border-radius:10px;padding:6px 10px 2px;margin:4px 0 0}details.qx .xp{margin-top:6px}details.qx .xi .k{font-size:15px}details.qx .xi .v{font-size:14.5px}
 .qh{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;margin:0 0 10px}.qq{flex:1}.qe{font-size:16px;line-height:1.45;color:var(--ink);opacity:.8}.qm{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.qd{font-size:12.5px;color:var(--mu);white-space:nowrap}
+details.tries{margin:8px 0 6px}details.tries>summary{list-style:none;cursor:pointer;color:var(--mu);font-size:14px;display:inline-block;border:1px solid var(--ln);border-radius:999px;padding:2px 12px}
+details.tries>summary::-webkit-details-marker{display:none}details.tries .tr{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--ln);font-size:15px;color:var(--mu)}details.tries .tr:last-child{border:0}details.tries .tr .d{flex:none;font-size:12.5px;padding-top:2px}
 .mine{font-size:17px;color:var(--mu);white-space:pre-wrap}
 .mk .tip{background:var(--card);margin-top:8px}.mk ul.why b{color:inherit}
 ins{color:var(--nw)}
@@ -164,7 +166,7 @@ const sayB=t=>`<button class="say" data-say="${esc(t)}">듣기</button>`;
 /* ---------- 기록 (이 기기 + Claude 계정) ---------- */
 const DAY=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
 const IV=[1,1,3,7,14,30,60],KEY='enm-v2';
-let st={c:{},star:{},day:null,focus:null,ft:0,log:{}};
+let st={c:{},star:{},day:null,focus:null,ft:0,log:{},tries:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');
   if(s)st=Object.assign(st,s);
   else{const o=JSON.parse(localStorage.getItem('enm-v1')||'{}'),t=DAY();for(const k in o){const v=o[k]||{};st.c[k]={b:v.ok?1:0,d:v.ok?t+1:t,n:v.n||1,t:v.at||Date.now()}}}
@@ -175,6 +177,7 @@ const push=async()=>{if(!cloud||!ready)return;lastT=Date.now();try{await cloud.s
 const save=()=>{saveLocal();if(cloud&&ready){clearTimeout(pushT);pushT=setTimeout(push,1200)}};
 function merge(r){let ch=false;const ta=o=>(o&&o.t)||0;
   for(const f of ['c','star']){const A=st[f]||(st[f]={}),B=r[f]||{};for(const k in B)if(ta(B[k])>ta(A[k]))A[k]=B[k];for(const k in A)if(ta(A[k])>ta(B[k]))ch=true}
+  const TR=st.tries||(st.tries={}),RT=r.tries||{};for(const k in RT){const a=TR[k]||[],ts=new Set(a.map(x=>x.t));RT[k].forEach(x=>{if(!ts.has(x.t))a.push(x)});a.sort((x,y)=>x.t-y.t);TR[k]=a}for(const k in TR)if((TR[k]||[]).length>((RT[k]||[]).length))ch=true;
   const L=st.log||(st.log={}),RL=r.log||{};for(const k in RL)if((RL[k]||0)>(L[k]||0))L[k]=RL[k];for(const k in L)if((L[k]||0)>(RL[k]||0))ch=true;
   const a=st.day,b=r.day;if(b&&(!a||b.k>a.k||(b.k===a.k&&b.done.length>a.done.length)))st.day=b;else if(a&&(!b||a.k>b.k||a.done.length>b.done.length))ch=true;
   if((r.ft||0)>(st.ft||0)){st.focus=r.focus;st.ft=r.ft}else if((st.ft||0)>(r.ft||0))ch=true;return ch}
@@ -274,6 +277,9 @@ const nwC={};function natH(c){if(nwC[c.id])return nwC[c.id];
   return nwC[c.id]=out}
 const qxH=c=>{const q=D.qx&&D.qx[c.c];if(!q)return '';return `<details class="qx"><summary>${esc(q[0])}</summary>${q[1]&&q[1].length?`<div class="xp">${q[1].map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div></div>`).join('')}</div>`:''}</details>`};
 const qHead=(c,date,tg)=>`<div class="qh"><div class="qq"><div class="qe">${esc(c.c)}</div>${qxH(c)}</div>${date||tg?`<div class="qm">${date?`<span class="qd">${esc(date)}</span>`:''}${tg||''}</div>`:''}</div>`;
+const addTry=id=>{const t=(P.tx||'').trim();if(!t)return;st.tries=st.tries||{};const a=st.tries[id]||(st.tries[id]=[]);if(a.length&&a[a.length-1].s===t)return;a.push({t:Date.now(),s:t});save()};
+const triesH=(id,skipLast)=>{const a=((st.tries||{})[id]||[]).slice(0,skipLast?-1:undefined);if(!a.length)return '';const f=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
+  return `<details class="tries"><summary>✎ ${a.length}</summary>${a.map(x=>`<div class="tr"><span class="d">${f(x.t)}</span><span>${esc(x.s)}</span></div>`).join('')}</details>`};
 function tail(c){const ok=isOk(c),asr=isAsr(c);let h='';
   if(c.nx&&c.nx.length)h+=`<div class="xp">${c.nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div></div>`).join('')}</div>`;
   if(asr)return h+fixBox(c);
@@ -290,7 +296,7 @@ function tail(c){const ok=isOk(c),asr=isAsr(c);let h='';
 function sc(c,showLes){
   const tg=isAsr(c)?'<span class="tag">녹취 불명확</span>':isOk(c)?'<span class="tag g">맞게 말했어요</span>':partAsr(c)?'<span class="tag">녹취 일부 짐작</span>':'';
   return `<div class="card${c.sm?' small':''}" data-cid="${esc(c.id)}">${qHead(c,showLes?lname(c.l):'',tg)}
-  <div class="nat">${natH(c)}${sayB(c.n)}${starC(c)}</div><div class="ko">${esc(c.nk)}</div>${tail(c)}</div>`}
+  <div class="nat">${natH(c)}${sayB(c.n)}${starC(c)}</div><div class="ko">${esc(c.nk)}</div>${tail(c)}${triesH(c.id)}</div>`}
 
 /* ---------- 말하기 연습 ---------- */
 let P={mode:'today',les:'all',i:0,shown:false};
@@ -323,13 +329,13 @@ function vPractice(){
   const id=ids[P.i],c=CI[id],a=AP[id];
   h+=`<div class="card stud"${c?` data-cid="${esc(c.id)}"`:''}>${c?qHead(c,lname(c.l),''):`<div class="sm mu">${esc(a.ctx)}</div>`}<div class="q">${esc(c?c.nk:a.ko)}</div>`;
   if(!P.shown)h+=wrUI();
-  else if(c)h+=mineH()+`<div class="ans">${natH(c)}${sayB(c.n)}${starC(c)}</div>${tail(c)}`;
+  else if(c)h+=triesH(id,!!(P.tx&&P.tx.trim()))+mineH()+`<div class="ans">${natH(c)}${sayB(c.n)}${starC(c)}</div>${tail(c)}`;
   else h+=mineH()+`<div class="ans">${esc(a.en)}${sayB(a.en)}</div>${a.note?`<div class="tip">${esc(a.note)}</div>`:''}`;
   if(P.shown)h+=`<div class="btns"><button class="btn" id="re">다시 볼래요</button><button class="btn pri" id="ok">외웠어요</button></div>`;
   h+=`</div><div class="btns"><button class="btn" id="prev">이전</button><button class="btn" id="next">다음</button></div>`;
   if(P.mode==='today'&&p.done.length>=p.ids.length)h=`<div class="card" style="background:var(--goodbg);border-color:transparent"><b style="color:var(--good)">오늘의 복습을 다 했어요.</b> <span class="sm">${p.ids.length}문장</span></div>`+h;
   app.innerHTML=h;hookP();hookW();
-  if($('show'))$('show').onclick=()=>{P.shown=true;render();speak(c?c.n:a.en)};
+  if($('show'))$('show').onclick=()=>{if($('tx'))P.tx=$('tx').value;addTry(id);P.shown=true;render();speak(c?c.n:a.en)};
   const nx=ok=>{mark(id,ok);P.shown=false;P.tx='';if(P.mode==='today'&&!P._ids){const u=und(P.i+1);P.i=u>=0?u:P.i+1}else if(!P._ids&&((P.mode==='again'&&ok)||(P.mode==='all'&&ok)||(P.mode==='done'&&!ok))){}else P.i++;render()};
   if($('re'))$('re').onclick=()=>nx(false);if($('ok'))$('ok').onclick=()=>nx(true);
   $('prev').onclick=()=>{P.i=(P.i-1+ids.length)%ids.length;P.shown=false;P.tx='';render()};
@@ -474,7 +480,7 @@ function vPracticeCustom(){if(!P._c)return vPractice();
   else h+=mineH()+`<div class="ans">${esc(a.en)}${sayB(a.en)}</div>${a.note?`<div class="tip">${esc(a.note)}</div>`:''}<div class="btns"><button class="btn" id="re">다시 볼래요</button><button class="btn pri" id="ok">외웠어요</button></div>`;
   app.innerHTML=h+'</div>';hookW();
   $('end').onclick=()=>{custom=null;P={mode:'today',les:'all',i:0,shown:false};render()};
-  if($('show'))$('show').onclick=()=>{P.shown=true;render();speak(a.en)};
+  if($('show'))$('show').onclick=()=>{if($('tx'))P.tx=$('tx').value;addTry(a.id);P.shown=true;render();speak(a.en)};
   const nx=ok=>{mark(a.id,ok);P.shown=false;P.tx='';P.i++;render()};if($('re'))$('re').onclick=()=>nx(false);if($('ok'))$('ok').onclick=()=>nx(true)}
 function route(){const h=decodeURIComponent(location.hash.slice(1)).split('/');R={v:h[0]||'practice',a:h[1]||null};if(R.v!=='practice')custom=null;render();scrollTo(0,0)}
 addEventListener('hashchange',route);
