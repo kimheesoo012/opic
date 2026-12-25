@@ -205,6 +205,7 @@ details.mx>summary .who{display:flex;justify-content:space-between;gap:14px}deta
 .sec.g h5{color:var(--gl)}.sec.w h5{color:var(--wl)}.sec.x h5{color:var(--xl)}.sec.g .ew{color:var(--gl);font-weight:600}.sec.w .ew{color:var(--wl);font-weight:600}
 .sec .ba{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:2px 0 5px;font-weight:600}.sec .ba i{font-style:normal;color:var(--mu)}.sec.w .xr+.xr{margin-top:12px}
 .sec .xe{font-size:16px;font-weight:600}.sec .xk{font-size:14.5px;color:var(--mu)}
+u{text-decoration:underline dotted 2px var(--wl);text-underline-offset:4px;color:inherit}
 </style>
 </head>
 <body>
@@ -218,7 +219,7 @@ details.mx>summary .who{display:flex;justify-content:space-between;gap:14px}deta
 const $=id=>document.getElementById(id), app=$('app');
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const brk=h=>{h=String(h);let hd='';const m=h.match(/^(<b>[^<]*<\/b>)\s+([\s\S]+)$/);if(m){hd=m[1]+'<br>';h=m[2]}return hd+h.replace(/」\.\s+/g,'」<br>').replace(/([.!?」])\s+(?=\S)/g,'$1<br>')};
-const rich=s=>esc(s).replace(/&lt;(\/?)(b|i|s|del|ins)( class=&quot;e&quot;)?&gt;/g,(m,a,t,c)=>'<'+a+t+(c?' class="e"':'')+'>');
+const rich=s=>esc(s).replace(/&lt;(\/?)(b|i|s|u|del|ins)( class=&quot;e&quot;)?&gt;/g,(m,a,t,c)=>'<'+a+t+(c?' class="e"':'')+'>');
 let VO=null;const vScore=v=>{const n=v.name||'',l=(v.lang||'').replace('_','-');if(!/^en/i.test(l))return -1e3;let s=0;
   if(/^en-US/i.test(l))s+=20;else if(/^en-(GB|AU|CA|IE)/i.test(l))s+=8;
   if(/Premium/i.test(n))s+=120;if(/Enhanced/i.test(n))s+=90;if(/Natural|Neural|Online/i.test(n))s+=100;if(/^Google/i.test(n))s+=70;if(/Siri/i.test(n))s+=60;
@@ -375,7 +376,7 @@ const triesH=(id,skipLast)=>{const a=((st.tries||{})[id]||[]).slice(0,skipLast?-
 const nrm=t=>String(t).replace(/<[^>]+>/g,' ').replace(/~/g,' ').toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
 const enC=h=>String(h).replace(/(<[^>]+>)|(&(?!#39;)[a-z#0-9]+;)|([A-Za-z](?:[A-Za-z0-9 ,\/~+-]|&#39;)*[A-Za-z0-9]|[A-Za-z])/g,(m,a,b,w)=>w?`<span class="ew">${w}</span>`:m);
 const secG=rs=>rs?`<div class="sec g"><h5>문법·용법</h5>${enC(brk(esc(rs)))}</div>`:'';
-const secW=L=>L.length?`<div class="sec w"><h5>고친 문장에서 바꾼 이유</h5>${L.map(f=>{const nw=f.hd.split('→').pop().replace(/<[^>]+>/g,'').trim();return `<div class="xr">${f.was?`<div class="ba"><del>${esc(f.was)}</del><i>→</i><ins>${esc(nw)}</ins></div>`:''}${enC(rich(f.rs))}</div>`}).join('')}</div>`:'';
+const secW=L=>L.length?`<div class="sec w"><h5>고친 문장에서 바꾼 이유</h5>${L.map(f=>{const nw=f.hd.split('→').pop().replace(/<[^>]+>/g,'').trim();return `<div class="xr">${f.was?`<div class="ba"><u>${esc(f.was)}</u><i>→</i><ins>${esc(nw)}</ins></div>`:''}${enC(rich(f.rs))}</div>`}).join('')}</div>`:'';
 const secX=x=>x?`<div class="sec x"><h5>예문</h5><div class="xe">${esc(x[0])}${starS(x[0],x[1])}</div><div class="xk">${esc(x[1])}</div></div>`:'';
 function body(c,inP,lz){const ok=isOk(c),asr=isAsr(c);let h='';
   const why=(!ok&&!asr)?((c.e&&c.e.length)?c.e:(c.nt||[]).map(p=>`<b>${p[0]}</b> ${p[1]}`)):[];
