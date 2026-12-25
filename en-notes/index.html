@@ -235,7 +235,7 @@ details.wy[open]>summary{background:var(--ac)}
 {
 const $=id=>document.getElementById(id), app=$('app');
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-const brk=h=>{h=String(h);let hd='';const m=h.match(/^(<b>[^<]*<\/b>)\s+([\s\S]+)$/);if(m){hd=m[1]+'<br>';h=m[2]}return hd+h.replace(/」\.\s+/g,'」<br>').replace(/([.!?」])\s+(?=\S)/g,'$1<br>')};
+const brk=h=>{h=String(h);let hd='';const m=h.match(/^(<b>[^<]*<\/b>)\s+([\s\S]+)$/);if(m){hd=m[1]+'<br>';h=m[2]}return hd+h.replace(/」\.\s+/g,'」<br>').replace(/([.!?])\s+(?=\S)/g,'$1<br>').replace(/」\s+(?!(?:하고|라고|라는|이라는|같은|때문|쪽|정도|대신|처럼|하는|뜻|느낌|꼴|중|등|안|옆|뒤|앞|둘)(?:[가-힣]*))(?=\S)/g,'」<br>')};
 const rich=s=>esc(s).replace(/&lt;(\/?)(b|i|s|u|del|ins)( class=&quot;e&quot;)?&gt;/g,(m,a,t,c)=>'<'+a+t+(c?' class="e"':'')+'>');
 let VO=null;const vScore=v=>{const n=v.name||'',l=(v.lang||'').replace('_','-');if(!/^en/i.test(l))return -1e3;let s=0;
   if(/^en-US/i.test(l))s+=20;else if(/^en-(GB|AU|CA|IE)/i.test(l))s+=8;
@@ -404,7 +404,7 @@ function body(c,inP,lz){const ok=isOk(c),asr=isAsr(c);let h='';
   const tipKey=c.w?((String(c.w).match(/<b>([^<]*)<\/b>/)||[])[1]||''):'';
   const showTip=c.w&&!(tipKey&&nrm(tipKey).length>=4&&eS.includes(stm(tipKey)));
   const used=eS+(showTip?stm(c.w):'');
-  const nx=(c.nx||[]).filter(p=>{const k=stm(p[0]);return !(k.trim().length>=4&&used.includes(k))});
+  const nx=(c.nx||[]).filter(p=>{if(c.z)return true;const k=stm(p[0]);return !(k.trim().length>=4&&used.includes(k))});
   const natB=`<div class="${inP?'ans':'nat'}">${natH(c)}${sayB(c.n)}${starC(c)}</div>${inP?'':`<div class="ko">${esc(c.nk)}</div>`}`;
   if(!ok&&!asr){const same=nrm(c.n)===nrm(c.f);
     const ul=L=>L&&L.length?`<ul class="why">${L.map(t=>`<li>${brk(rich(t))}</li>`).join('')}</ul>`:'';
@@ -417,7 +417,7 @@ function body(c,inP,lz){const ok=isOk(c),asr=isAsr(c);let h='';
     return {hd,rs,was:a>=0?hd.slice(0,a).replace(/<\/?b>/g,'').trim():'',tg:nrm(tg),del:/뺌\s*$/.test(hd.replace(/<[^>]+>/g,'')),used:false}});
   const NK=nx.map(p=>' '+nrm(p[0])+' ');
   FN.forEach(f=>{if(f.del||!f.tg||f.tg.length<2)return;const t=' '+f.tg+' ';let j=NK.findIndex(k=>k.includes(t));
-    if(j<0)j=NK.findIndex(k=>k.trim().split(' ').length>=2&&t.includes(k));if(j>=0&&dupR(f.rs,nx[j].slice(0,2).join(' ')))f.used=true});
+    if(j<0)j=NK.findIndex(k=>k.trim().split(' ').length>=2&&t.includes(k));if(j>=0&&!c.z&&dupR(f.rs,nx[j].slice(0,2).join(' ')))f.used=true});
   const nxH=nx.map((p,j)=>{const m=String(p[1]).match(/^「([^」]*)」\.?\s*([\s\S]*)$/),gl=m?m[1]:'',rs=m?m[2]:p[1];
     return `<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div>${gl?`<div class="gl">${esc(gl)}</div>`:''}${note1(p,rs)}</div>`}).join('');
   const rest=FN.filter(f=>!f.used&&tkS(f.rs).length>1);
