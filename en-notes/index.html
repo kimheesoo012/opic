@@ -160,6 +160,7 @@ details.hs .fixd{margin:2px 0 0}
 .rv{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;margin-top:8px}.rc{display:flex;flex-direction:column;align-items:center;min-width:0}
 .rc .rb{height:110px;width:70%;max-width:26px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}.rc .rb i{display:block;border-radius:4px;min-height:3px}
 .rc span{font-size:11.5px;color:var(--ink);height:16px;font-variant-numeric:tabular-nums}.rc em{font-style:normal;font-size:11px;color:var(--mu);height:14px;white-space:nowrap}
+ul.fn .fk{font-weight:600}ul.fn .fk b{font-weight:700}
 </style>
 </head>
 <body>
@@ -325,7 +326,7 @@ function body(c,inP){const ok=isOk(c),asr=isAsr(c);let h='';
   const natB=`<div class="${inP?'ans':'nat'}">${natH(c)}${sayB(c.n)}${starC(c)}</div>${inP?'':`<div class="ko">${esc(c.nk)}</div>`}`;
   if(!ok&&!asr){const same=nrm(c.n)===nrm(c.f);
     const ul=L=>L&&L.length?`<ul class="why">${L.map(t=>`<li>${brk(rich(t))}</li>`).join('')}</ul>`:'';
-    h+=`<details class="hs"><summary><span class="said">${c.od?rich(c.od):esc(c.o)}</span></summary>${ul(why)}${same?'':`<div class="ar" aria-hidden="true">↓</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}${starS(c.f,c.nk)}</div>${ul(c.fn)}`}</details><div class="ar big" aria-hidden="true">↓</div>`}
+    h+=`<details class="hs"><summary><span class="said">${c.od?rich(c.od):esc(c.o)}</span></summary>${ul(why)}${same?'':`<div class="ar" aria-hidden="true">↓</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}${starS(c.f,c.nk)}</div>${c.fn&&c.fn.length?`<ul class="why fn">${c.fn.map(t=>{const i=t.indexOf(': ');return `<li>${i>0?`<span class="fk">${rich(t.slice(0,i))}</span><br>${rich(t.slice(i+2))}`:rich(t)}</li>`}).join('')}</ul>`:''}`}</details><div class="ar big" aria-hidden="true">↓</div>`}
   else if(ok&&(c.sm||nrm(c.o)!==nrm(c.n)))h+=`<p class="said" style="margin:0 0 6px">${esc(c.o)}</p>`;
   h+=natB;
   if(nx.length)h+=`<div class="xp">${nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div></div>`).join('')}</div>`;
