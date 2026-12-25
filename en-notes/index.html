@@ -286,6 +286,8 @@ function hookW(){if($('tx')){$('tx').oninput=e=>{P.tx=e.target.value};if(P.wf){$
   if($('show'))$('show').addEventListener('click',()=>{if($('tx'))P.tx=$('tx').value},true)}
 function vPractice(){
   const ids=deckIds(),p=plan(),t=DAY();if(P.i>=ids.length)P.i=0;
+  const und=f=>{for(let k=0;k<ids.length;k++){const j=(f+k)%ids.length;if(!p.done.includes(ids[j]))return j}return -1};
+  if(P.mode==='today'&&!P._ids&&!P._sk){P._sk=1;const u=und(0);if(u>=0)P.i=u}
   const opts=['<option value="all">전체 수업</option>'].concat(LS.slice().reverse().map(l=>`<option value="${esc(l.id)}"${l.id===P.les?' selected':''}>${esc(l.d)} · ${esc(l.t)}</option>`)).join('');
   const fw=WI[focusKey()];
   let h=`<div class="chips">${P._ids?`<button class="on">같은 실수 ${P._ids.length}</button>`:''}${[['today',`오늘의 복습 ${p.done.length}/${p.ids.length}`],['all','전체 문장'],['again','다시 볼 문장'],['weak',`${fw.s} 응용`]].map(m=>`<button data-m="${m[0]}" class="${!P._ids&&P.mode===m[0]?'on':''}">${esc(m[1])}</button>`).join('')}</div>`;
@@ -303,7 +305,7 @@ function vPractice(){
   if(P.mode==='today'&&p.done.length>=p.ids.length)h=`<div class="card" style="background:var(--goodbg);border-color:transparent"><b style="color:var(--good)">오늘의 복습을 다 했어요.</b> <span class="sm">${p.ids.length}문장</span></div>`+h;
   app.innerHTML=h;hookP();hookW();
   if($('show'))$('show').onclick=()=>{P.shown=true;render();speak(c?c.n:a.en)};
-  const nx=ok=>{mark(id,ok);P.shown=false;P.tx='';if(!(P.mode==='again'&&ok))P.i++;render()};
+  const nx=ok=>{mark(id,ok);P.shown=false;P.tx='';if(P.mode==='today'&&!P._ids){const u=und(P.i+1);P.i=u>=0?u:P.i+1}else if(!(P.mode==='again'&&ok))P.i++;render()};
   if($('re'))$('re').onclick=()=>nx(false);if($('ok'))$('ok').onclick=()=>nx(true);
   $('prev').onclick=()=>{P.i=(P.i-1+ids.length)%ids.length;P.shown=false;P.tx='';render()};
   $('next').onclick=()=>{P.i=(P.i+1)%ids.length;P.shown=false;P.tx='';render()}}
