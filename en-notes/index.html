@@ -211,6 +211,8 @@ u{text-decoration:underline dotted 2px var(--wl);text-underline-offset:4px;color
 .vt{height:92px;width:100%;max-width:26px;display:flex;align-items:flex-end}.vt i{display:block;width:100%;border-radius:4px 4px 0 0}.vt i.uk{background:var(--uk)}.vt i.ng{background:var(--ng)}
 :root{--fx:light-dark(#0b5fe0,#85b8ff);--fxbg:light-dark(#deeaff,#17304f)}
 .fixd ins,.mf ins{color:var(--fx);background:var(--fxbg)}
+.said s{text-decoration:none}
+details.wy{margin:8px 0}details.wy>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--ln);border-radius:999px;background:var(--card);font-size:13.5px;font-weight:600;color:var(--ac)}details.wy>summary::-webkit-details-marker{display:none}details.wy>summary::after{content:"＋";font-weight:400}details.wy[open]>summary::after{content:"－"}
 </style>
 </head>
 <body>
@@ -395,7 +397,7 @@ function body(c,inP,lz){const ok=isOk(c),asr=isAsr(c);let h='';
   const natB=`<div class="${inP?'ans':'nat'}">${natH(c)}${sayB(c.n)}${starC(c)}</div>${inP?'':`<div class="ko">${esc(c.nk)}</div>`}`;
   if(!ok&&!asr){const same=nrm(c.n)===nrm(c.f);
     const ul=L=>L&&L.length?`<ul class="why">${L.map(t=>`<li>${brk(rich(t))}</li>`).join('')}</ul>`:'';
-    h+=`<details class="hs"><summary><span class="said">${c.od?rich(c.od):esc(c.o)}</span></summary>${ul(why)}${same?'':`<div class="ar" aria-hidden="true">↓</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}${starS(c.f,c.nk)}</div>`}@@FNR@@</details><div class="ar big" aria-hidden="true">↓</div>`}
+    h+=`<details class="hs"><summary><span class="said">${c.od?rich(c.od):esc(c.o)}</span></summary>${why.length?`<details class="wy"><summary>설명 ${why.length}</summary>${ul(why)}</details>`:''}${same?'':`<div class="ar" aria-hidden="true">↓</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}${starS(c.f,c.nk)}</div>`}@@FNR@@</details><div class="ar big" aria-hidden="true">↓</div>`}
   else if(ok&&(c.sm||nrm(c.o)!==nrm(c.n)))h+=`<p class="said" style="margin:0 0 6px">${esc(c.o)}</p>`;
   h+=natB;
   const FN=(c.fn||[]).map(t=>{const i=t.indexOf(': '),hd=i>0?t.slice(0,i):t,rs=i>0?t.slice(i+2):'';const a=hd.indexOf('→');
@@ -408,7 +410,7 @@ function body(c,inP,lz){const ok=isOk(c),asr=isAsr(c);let h='';
     return `<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div>${gl?`<div class="gl">${esc(gl)}</div>`:''}${secG(rs)}${secW(AS[j])}${secX(p[2])}</div>`}).join('');
   const rest=FN.filter(f=>!f.used);
   const rH=rest.map(f=>`<li><b>${rich(f.hd).replace(/<\/?b>/g,'')}</b>${f.rs?'<br>'+rich(f.rs):''}</li>`).join('');
-  if(h.includes('@@FNR@@')){h=h.replace('@@FNR@@',rest.length?`<ul class="why fnr">${rH}</ul>`:'')}
+  if(h.includes('@@FNR@@')){h=h.replace('@@FNR@@',rest.length?`<details class="wy"><summary>바꾼 이유 ${rest.length}</summary><ul class="why fnr">${rH}</ul></details>`:'')}
   else if(rest.length)h+=`<div class="sec top"><h5>고친 문장에서 바꾼 이유</h5>${rest.map(f=>`<div class="xr"><span class="fk">${rich(f.hd)}</span>${f.rs?'<br>'+rich(f.rs):''}</div>`).join('')}</div>`;
   if(c.qa)h+=`<div class="qa"><div class="qah">질문에 맞는 대답</div><div class="qae">${esc(c.qa[0])}${sayB(c.qa[0])}${starS(c.qa[0],c.qa[1])}</div><div class="ko">${esc(c.qa[1])}</div></div>`;
   if(lz){if(asr)h+=fixBox(c);
