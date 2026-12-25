@@ -181,6 +181,19 @@ ul.fn .fk{font-weight:600}ul.fn .fk b{font-weight:700;color:inherit}
 .sim{margin:14px 0 0;padding:12px 14px;border-radius:12px;border:1px solid var(--ln)}.sim h5{margin:0 0 6px;font-size:12.5px;font-weight:700;color:var(--mu)}.sim .sr{padding:6px 0}.sim .t{font-size:16px;font-weight:600}.sim .m{font-size:14.5px;color:var(--mu)}
 .qblur{filter:blur(6px);cursor:pointer;transition:filter .15s}.qblur.on{filter:none}
 .qa{margin:14px 0;padding:12px 14px;border-radius:12px;background:var(--ngbg,#e9f6ee);border:1px solid #b9dcc5}.qah{font-size:13px;font-weight:700;color:var(--ng,#0a8a3a);margin-bottom:4px}.qae{font-size:17px;font-weight:600;line-height:1.5}
+.lzg{margin:14px 0 0;border:1px solid var(--ln);border-radius:12px;background:var(--card)}
+details.lz+details.lz{border-top:1px solid var(--ln)}
+details.lz>summary{list-style:none;cursor:pointer;min-height:46px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;font-weight:600;color:var(--ink)}
+details.lz>summary::-webkit-details-marker{display:none}details.lz>summary em{font-style:normal;color:var(--mu);font-weight:500;margin-left:2px}
+details.lz>summary::after{content:"＋";color:var(--mu);font-weight:400;flex:none}details.lz[open]>summary::after{content:"－"}
+.lzb{padding:0 14px 12px}.lzb .gw{margin:0 0 8px}.lzb .tip,.lzb .hab,.lzb .same{margin-top:12px}.lzb .sr{padding:7px 0}.lzb .sr .t{font-size:16px;font-weight:600}.lzb .sr .m{font-size:14.5px;color:var(--mu)}.lzb .ko{margin-top:6px}
+.xd{border-bottom:1px solid var(--ln)}.lzb>.xd:last-child{border-bottom:0}
+details.xd>summary{list-style:none;cursor:pointer;display:block;position:relative;padding:11px 0 11px 18px}
+details.xd>summary::-webkit-details-marker{display:none}details.xd>summary::before{content:"▸";position:absolute;left:0;top:13px;color:var(--mu);font-size:13px}details.xd[open]>summary::before{content:"▾"}
+div.xd.nx{padding:11px 0 11px 18px}.xd .k{display:block;font-size:16.5px;font-weight:700;line-height:1.45}.xd .gl{display:block;font-size:15px;color:var(--ink);margin-top:2px}
+details.xd .sec{margin:0 0 10px 18px}details.xd .sec+.sec{margin-top:8px}
+details.tex{margin-top:6px;border-top:1px dashed var(--ln);padding-top:4px}details.tex>summary{list-style:none;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ac);display:flex;justify-content:space-between;min-height:30px;align-items:center}
+details.tex>summary::-webkit-details-marker{display:none}details.tex>summary::after{content:"＋";font-weight:400}details.tex[open]>summary::after{content:"－"}.tk.t details.tex .ex{margin-top:0;border-top:0;padding-top:0}
 </style>
 </head>
 <body>
@@ -345,7 +358,7 @@ const addTry=id=>{const t=(P.tx||'').trim();if(!t)return;st.tries=st.tries||{};c
 const triesH=(id,skipLast)=>{const a=((st.tries||{})[id]||[]).slice(0,skipLast?-1:undefined);if(!a.length)return '';const f=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
   return `<details class="tries"><summary>✎ ${a.length}</summary>${a.map(x=>`<div class="tr"><span class="d">${f(x.t)}</span><span>${esc(x.s)}</span></div>`).join('')}</details>`};
 const nrm=t=>String(t).replace(/<[^>]+>/g,' ').replace(/~/g,' ').toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
-function body(c,inP){const ok=isOk(c),asr=isAsr(c);let h='';
+function body(c,inP,lz){const ok=isOk(c),asr=isAsr(c);let h='';
   const why=(!ok&&!asr)?((c.e&&c.e.length)?c.e:(c.nt||[]).map(p=>`<b>${p[0]}</b> ${p[1]}`)):[];
   const stm=t=>' '+nrm(t).split(' ').map(w=>w.length>3?w.replace(/(ing|ed|es|s)$/,'').replace(/e$/,''):w).join(' ')+' ';
   const eS=stm(why.join(' '));
@@ -372,6 +385,19 @@ function body(c,inP){const ok=isOk(c),asr=isAsr(c);let h='';
   if(h.includes('@@FNR@@')){h=h.replace('@@FNR@@',rest.length?`<ul class="why fnr">${rH}</ul>`:'')}
   else if(rest.length)h+=`<div class="sec top"><h5>고친 문장에서 바꾼 이유</h5>${rest.map(f=>`<div class="xr"><span class="fk">${rich(f.hd)}</span>${f.rs?'<br>'+rich(f.rs):''}</div>`).join('')}</div>`;
   if(c.qa)h+=`<div class="qa"><div class="qah">질문에 맞는 대답</div><div class="qae">${esc(c.qa[0])}${sayB(c.qa[0])}${starS(c.qa[0],c.qa[1])}</div><div class="ko">${esc(c.qa[1])}</div></div>`;
+  if(lz){if(asr)h+=fixBox(c);
+    const hab=c.rk&&c.r>=2?`<a class="hab" href="#weak/${esc(c.rk)}"><span>반복 실수</span>${esc(c.rt)}<em>${c.r}개 수업</em></a>`:'';
+    const tip=showTip?`<div class="tip">${brk(rich(c.w))}</div>`:'',smr=sameRow(c),SIM=[...(c.k||[]),...(c.v||[])];
+    const nxL=nx.map((p,j)=>{const m=String(p[1]).match(/^「([^」]*)」\.?\s*([\s\S]*)$/),gl=m?m[1]:'',rs=m?m[2]:p[1];
+      const inr=`${rs?`<div class="sec"><h5>문법·용법</h5>${brk(esc(rs))}</div>`:''}${AS[j].length?`<div class="sec"><h5>고친 문장에서 바꾼 이유</h5>${AS[j].map(f=>`<div class="xr">${f.was?`<span class="was">${esc(f.was)}</span> → `:''}${rich(f.rs)}</div>`).join('')}</div>`:''}`;
+      const hd=`<span class="k">${esc(p[0])}${starS(p[0],p[1])}</span>${gl?`<span class="gl">${esc(gl)}</span>`:''}`;
+      return inr?`<details class="xd"><summary>${hd}</summary>${inr}</details>`:`<div class="xd nx">${hd}</div>`}).join('');
+    const T=(lab,n,inr)=>`<details class="lz"><summary><span>${lab}${n?` <em>${n}</em>`:''}</span></summary><div class="lzb">${inr}</div></details>`;
+    let G='';
+    if(nx.length||tip||hab||smr)G+=T(nx.length?'표현 풀이':'설명',nx.length,nxL+tip+hab+smr);
+    if(SIM.length)G+=T('비슷한 표현',SIM.length,SIM.map(p=>`<div class="sr"><div class="t">${esc(p[0])}${sayB(p[0])}${starS(p[0],p[1])}</div><div class="m">${esc(p[1])}</div></div>`).join(''));
+    if(c.iv)G+=T('면접이라면',0,`<div class="ive">${esc(c.iv[0])}${sayB(c.iv[0])}${starS(c.iv[0],c.iv[1])}</div><div class="ko">${esc(c.iv[1])}</div>`);
+    return h+(G?`<div class="lzg">${G}</div>`:'')}
   if(nx.length)h+=`<div class="xp">${nxH}</div>`;
   if(c.iv)h+=`<div class="iv"><div class="ivh">면접이라면</div><div class="ive">${esc(c.iv[0])}${sayB(c.iv[0])}${starS(c.iv[0],c.iv[1])}</div><div class="ko">${esc(c.iv[1])}</div></div>`;
   if(c.rk&&c.r>=2)h+=`<a class="hab" href="#weak/${esc(c.rk)}"><span>반복 실수</span>${esc(c.rt)}<em>${c.r}개 수업</em></a>`;
@@ -389,7 +415,7 @@ function body(c,inP){const ok=isOk(c),asr=isAsr(c);let h='';
 function sc(c,showLes){
   const tg=isAsr(c)?'<span class="tag">녹취 불명확</span>':isOk(c)?'<span class="tag g">맞게 말했어요</span>':partAsr(c)?'<span class="tag">녹취 일부 짐작</span>':'';
   return `<div class="card${c.sm?' small':''}" data-cid="${esc(c.id)}">${qHead(c,showLes?lname(c.l):'',tg)}
-  ${body(c,false)}${triesH(c.id)}</div>`}
+  ${body(c,false,1)}${triesH(c.id)}</div>`}
 
 /* ---------- 말하기 연습 ---------- */
 let P={mode:'today',les:'all',i:0,shown:false};
@@ -461,7 +487,8 @@ function vLessons(){
     <div class="mets${l.stat.share?'':' two'}"><div class="met"><div class="l">10단어당 교정</div><div class="v">${l.stat.e10.toFixed(1)}</div>${pv?`<div class="dl ${l.stat.e10<=pv.stat.e10?'up':'dn'}">${dl(l.stat.e10-pv.stat.e10)}</div>`:''}</div>
     <div class="met"><div class="l">맞게 말한 문장</div><div class="v">${l.stat.okp}%</div>${pv?`<div class="dl ${l.stat.okp>=pv.stat.okp?'up':'dn'}">${l.stat.okp-pv.stat.okp>=0?'+':'−'}${Math.abs(l.stat.okp-pv.stat.okp)}%p</div>`:''}</div>
     ${l.stat.share?`<div class="met"><div class="l">내 말 비중</div><div class="v">${l.stat.share}%</div></div>`:''}</div>`;
-    D.grow.filter(g=>new RegExp('^'+l.sh+'(\\s|에|엔)').test(g.p)).forEach(g=>{h+=`<div class="gw"><div class="h">${esc(g.h)}</div>${rich(g.p)}</div>`});
+    const GW=D.grow.filter(g=>new RegExp('^'+l.sh+'(\\s|에|엔)').test(g.p));
+    if(GW.length)h+=`<div class="lzg"><details class="lz"><summary><span>이 수업에서 좋아진 점 <em>${GW.length}</em></span></summary><div class="lzb">${GW.map(g=>`<div class="gw"><div class="h">${esc(g.h)}</div>${rich(g.p)}</div>`).join('')}</div></details></div>`;
     const tabs=[['me','내 문장']];if(l.talk)tabs.push(['talk','전체 대화']);if(l.ap)tabs.push(['ap','응용 문장']);
     const tb=tabs.find(t=>t[0]===ltab[lsel])?ltab[lsel]:'me';
     if(tabs.length>1)h+=`<div class="seg">${tabs.map(t=>`<button data-tb="${t[0]}" class="${t[0]===tb?'on':''}">${t[1]}</button>`).join('')}</div>`;
@@ -470,7 +497,7 @@ function vLessons(){
       if(f==='fix')c=c.filter(x=>!isOk(x)&&!isAsr(x));if(f==='ok')c=c.filter(isOk);h+=c.map(x=>sc(x)).join('')}
     if(tb==='talk'){const txs=new Set((l.tx||[]).map(t=>t[0].toLowerCase()));
       h+=l.talk.map(t=>{if(t[0]==='v')return `<div class="tk v"><div class="bb">${esc(t[1])}</div></div>`;
-        if(t[0]==='t'){const x=t[3]||{};return `<div class="tk t"><div class="bb"><div class="who">선생님</div><div class="en">${esc(x.e||t[1])}${sayB(x.e||t[1])}</div>${x.k?`<div class="kr">${esc(x.k)}</div>`:''}${x.x&&x.x.length?`<div class="ex">${x.x.map(p=>`<div><b>${esc(p[0])}</b>${starS(p[0],p[1])}<br>${brk(esc(p[1]))}</div>`).join('')}</div>`:''}</div></div>`}
+        if(t[0]==='t'){const x=t[3]||{};return `<div class="tk t"><div class="bb"><div class="who">선생님</div><div class="en">${esc(x.e||t[1])}${sayB(x.e||t[1])}</div>${x.k?`<div class="kr">${esc(x.k)}</div>`:''}${x.x&&x.x.length?`<details class="tex"><summary>표현 ${x.x.length}</summary><div class="ex">${x.x.map(p=>`<div><b>${esc(p[0])}</b>${starS(p[0],p[1])}<br>${brk(esc(p[1]))}</div>`).join('')}</div></details>`:''}</div></div>`}
         const nat=t[2].map(i=>l.cards[i]).filter(Boolean).map(c=>esc(c.n)).join(' ');
         return `<div class="tk m"><div class="bb"><div class="who">나</div>${esc(t[1])}${nat?`<div class="nt">→ ${nat}</div>`:''}</div></div>`}).join('');
       if(l.tx)h+=`<p class="sm mu" style="text-align:center;margin-top:16px">이 수업 선생님 표현 ${l.tx.length}개는 <a href="#phr" style="color:var(--ac);font-weight:700">외울 표현</a>에 내 예문과 함께 있어요.</p>`}
