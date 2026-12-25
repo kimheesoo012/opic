@@ -162,10 +162,11 @@ details.hs .fixd{margin:2px 0 0}
 .rc span{font-size:11.5px;color:var(--ink);height:16px;font-variant-numeric:tabular-nums}.rc em{font-style:normal;font-size:11px;color:var(--mu);height:14px;white-space:nowrap}
 ul.fn .fk{font-weight:600}ul.fn .fk b{font-weight:700;color:inherit}
 :root{--uk:light-dark(#6a4ce2,#9887ef);--ukbg:light-dark(#efebfd,#262145);--ng:light-dark(#0a8a3a,#3fbf6a);--ngbg:light-dark(#e6f4ea,#173222)}
-.lnav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 2px}.lm{display:flex;align-items:center;gap:5px}.lmn{font-size:13px;color:var(--mu);margin-right:2px;min-width:26px}
-.ld{width:38px;height:38px;border-radius:50%;border:1.5px solid currentColor;font-size:14px;font-weight:600;padding:0;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
-.ld sup{font-size:9px;margin-left:1px}.ld.uk{color:var(--uk);background:var(--ukbg)}.ld.ng{color:var(--ng);background:var(--ngbg)}
-.ld.on.uk{background:var(--uk);color:#fff;border-color:var(--uk)}.ld.on.ng{background:var(--ng);color:#fff;border-color:var(--ng)}
+.lnav{display:flex;flex-wrap:wrap;gap:2px;margin:12px 0 4px}
+.ld{width:24px;height:24px;border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ld::after{content:'';width:11px;height:11px;border-radius:50%;background:currentColor;opacity:.45;transition:transform .12s}
+.ld.uk{color:var(--uk)}.ld.ng{color:var(--ng)}
+.ld.on::after{opacity:1;transform:scale(1.5)}
 .td{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}.td.uk{background:var(--uk)}.td.ng{background:var(--ng)}
 .tlg{margin:6px 0 4px}.tlg i.td{width:9px;height:9px;border-radius:50%;margin-right:5px}
 .tch{font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;vertical-align:4px;margin-left:4px}.tch.uk{color:var(--uk);background:var(--ukbg)}.tch.ng{color:var(--ng);background:var(--ngbg)}
@@ -439,7 +440,7 @@ function hlMark(root,t){const w=document.createTreeWalker(root,NodeFilter.SHOW_T
 function vLessons(){
   if(!lsel||!LI[lsel])lsel=LS[LS.length-1].id;const l=LI[lsel],pv=LS[l.i-1];const qq=q.trim().toLowerCase();
   let h=`<input id="q" type="search" placeholder="문장 찾기" value="${esc(q)}" aria-label="문장 찾기">
-  <div class="lnav">${[...new Set(LS.map(x=>x.mo))].map(m=>`<div class="lm"><span class="lmn">${m}월</span>${LS.filter(x=>x.mo===m).map(x=>`<button data-l="${esc(x.id)}" class="ld ${x.tc||'uk'}${!qq&&x.id===lsel?' on':''}" title="${esc(x.d)} · ${esc(x.t)}" aria-label="${esc(x.d)}">${x.da}${/b$/.test(x.id)?'<sup>2</sup>':''}</button>`).join('')}</div>`).join('')}</div>
+  <div class="lnav">${LS.map(x=>`<button data-l="${esc(x.id)}" class="ld ${x.tc||'uk'}${!qq&&x.id===lsel?' on':''}" aria-label="${esc(x.d)}"></button>`).join('')}</div>
   <div class="lg tlg"><span><i class="td uk"></i>영국</span><span><i class="td ng"></i>나이지리아</span></div>`;
   if(qq){const c=D.cards.filter(x=>[x.n,x.nk,x.o,x.f,x.c,...(x.nx||[]).flat(),...(x.k||[]).flat(),...(x.v||[]).flat()].join(' ').replace(/<[^>]+>/g,'').toLowerCase().includes(qq));c.sort((x,y)=>(String(y.n+' '+y.nk).toLowerCase().includes(qq)?1:0)-(String(x.n+' '+x.nk).toLowerCase().includes(qq)?1:0));h+=`<p class="sm mu">${c.length}문장 찾음</p>`+c.slice(0,60).map(x=>{const t=String(x.n+' '+x.nk).toLowerCase();if(t.includes(qq))return sc(x,1);const src=[x.o,x.f,...(x.nx||[]).flat(),...(x.k||[]).flat(),...(x.v||[]).flat()].map(v=>String(v||'').replace(/<[^>]+>/g,''));const v=src.find(v=>v.toLowerCase().includes(qq))||'';const i=v.toLowerCase().indexOf(qq),a=Math.max(0,i-45),z=Math.min(v.length,i+qq.length+45);return sc(x,1).replace('<div class="ctx">',`<div class="snip">${a>0?'…':''}${esc(v.slice(a,z))}${z<v.length?'…':''}</div><div class="ctx">`)}).join('')+(c.length?'':'<p class="empty">찾은 문장이 없어요.</p>');}
   else{
