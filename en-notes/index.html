@@ -150,6 +150,10 @@ svg.ch{width:100%;height:auto;display:block;color:var(--mu)}
 .dnt{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.dnt svg{width:150px;height:150px;flex:none}.dnt .lgv{flex:1;min-width:170px}
 .dnt .lgv div{display:flex;align-items:center;font-size:13.5px;margin:5px 0}.dnt .lgv i{width:10px;height:10px;border-radius:3px;margin-right:8px;flex:none}.dnt .lgv span{margin-left:auto;font-variant-numeric:tabular-nums;padding-left:10px}
 :root{--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c0:light-dark(#b8c2cc,#4a5a6a)}
+details.hs{margin:12px 0 0;border-radius:12px}details.hs>summary{list-style:none;cursor:pointer;display:flex;gap:8px;align-items:flex-start;padding:2px 0}
+details.hs>summary::-webkit-details-marker{display:none}details.hs>summary::before{content:"▸";color:var(--mu);flex:none;font-size:14px;line-height:1.6}details.hs[open]>summary::before{content:"▾"}
+details.hs[open]{background:var(--soft);padding:8px 12px 6px}details.hs details.hs{margin:10px 0 2px;border-top:1px solid var(--ln);padding-top:8px;border-radius:0}details.hs details.hs[open]{background:none;padding:8px 0 2px}
+details.hs .hsb{margin:2px 0 2px 18px}details.hs>summary .fixd{font-weight:500;color:var(--ink)}details.hs ul.why{margin-left:2px}details.hs ul.why b{color:inherit}
 </style>
 </head>
 <body>
@@ -311,7 +315,9 @@ function body(c,inP){const ok=isOk(c),asr=isAsr(c);let h='';
   const nx=(c.nx||[]).filter(p=>{const k=stm(p[0]);return !(k.trim().length>=4&&used.includes(k))});
   const natB=`<div class="${inP?'ans':'nat'}">${natH(c)}${sayB(c.n)}${starC(c)}</div>${inP?'':`<div class="ko">${esc(c.nk)}</div>`}`;
   if(!ok&&!asr){const same=nrm(c.n)===nrm(c.f);
-    h+=`<div class="mk"><div class="said">${c.od?rich(c.od):esc(c.o)}</div>${why.length?`<ul class="why">${why.map(t=>`<li>${brk(rich(t))}</li>`).join('')}</ul>`:''}${same?'':`<div class="ar" aria-hidden="true">↓</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}${starS(c.f,c.nk)}</div>`}</div><div class="ar big" aria-hidden="true">↓</div>`}
+    const ul=L=>L&&L.length?`<ul class="why">${L.map(t=>`<li>${brk(rich(t))}</li>`).join('')}</ul>`:'';
+    const inner=`<details class="hs"><summary><span class="said">${c.od?rich(c.od):esc(c.o)}</span></summary>${ul(why)}</details>`;
+    h+=(same?inner:`<details class="hs"><summary><span class="fixd">${c.fd?rich(c.fd):esc(c.f)}</span></summary><div class="hsb">${sayB(c.f)}${starS(c.f,c.nk)}</div>${ul(c.fn)}${inner}</details>`)+`<div class="ar big" aria-hidden="true">↓</div>`}
   else if(ok&&(c.sm||nrm(c.o)!==nrm(c.n)))h+=`<p class="said" style="margin:0 0 6px">${esc(c.o)}</p>`;
   h+=natB;
   if(nx.length)h+=`<div class="xp">${nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div></div>`).join('')}</div>`;
