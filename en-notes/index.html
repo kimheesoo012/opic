@@ -454,8 +454,7 @@ function hlMark(root,t){const w=document.createTreeWalker(root,NodeFilter.SHOW_T
 function vLessons(){
   if(!lsel||!LI[lsel])lsel=LS[LS.length-1].id;const l=LI[lsel],pv=LS[l.i-1];const qq=q.trim().toLowerCase();
   let h=`<input id="q" type="search" placeholder="문장 찾기" value="${esc(q)}" aria-label="문장 찾기">
-  <div class="lnav">${LS.map(x=>`<button data-l="${esc(x.id)}" class="ld ${x.tc||'uk'}${!qq&&x.id===lsel?' on':''}" aria-label="${esc(x.d)}"></button>`).join('')}</div>
-  <div class="lg tlg"><span><i class="td uk"></i>영국</span><span><i class="td ng"></i>나이지리아</span></div>`;
+  <div class="lnav">${LS.map(x=>`<button data-l="${esc(x.id)}" class="ld ${x.tc||'uk'}${!qq&&x.id===lsel?' on':''}" aria-label="${esc(x.d)}"></button>`).join('')}</div>`;
   if(qq){const c=D.cards.filter(x=>[x.n,x.nk,x.o,x.f,x.c,...(x.nx||[]).flat(),...(x.k||[]).flat(),...(x.v||[]).flat()].join(' ').replace(/<[^>]+>/g,'').toLowerCase().includes(qq));c.sort((x,y)=>(String(y.n+' '+y.nk).toLowerCase().includes(qq)?1:0)-(String(x.n+' '+x.nk).toLowerCase().includes(qq)?1:0));h+=`<p class="sm mu">${c.length}문장 찾음</p>`+c.slice(0,60).map(x=>{const t=String(x.n+' '+x.nk).toLowerCase();if(t.includes(qq))return sc(x,1);const src=[x.o,x.f,...(x.nx||[]).flat(),...(x.k||[]).flat(),...(x.v||[]).flat()].map(v=>String(v||'').replace(/<[^>]+>/g,''));const v=src.find(v=>v.toLowerCase().includes(qq))||'';const i=v.toLowerCase().indexOf(qq),a=Math.max(0,i-45),z=Math.min(v.length,i+qq.length+45);return sc(x,1).replace('<div class="ctx">',`<div class="snip">${a>0?'…':''}${esc(v.slice(a,z))}${z<v.length?'…':''}</div><div class="ctx">`)}).join('')+(c.length?'':'<p class="empty">찾은 문장이 없어요.</p>');}
   else{
     h+=`<h2>${esc(l.d)} 수업 <span class="tch ${l.tc||'uk'}">${l.tc==='ng'?'나이지리아':'영국'}</span></h2><p class="sub">${esc(l.t)} · ${l.cards.length}문장${l.min?' · '+l.min+'분':''}</p>
