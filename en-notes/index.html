@@ -78,6 +78,8 @@ input[type=search]{width:100%}
 .stud textarea{width:100%;font:inherit;font-size:17px;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--card);color:var(--ink);resize:vertical}
 .stud textarea:focus{outline:2px solid var(--ac);outline-offset:0;border-color:transparent}
 .pr{padding:9px 0;border-bottom:1px solid var(--ln)}.pr:last-child{border:0}.pr .w{font-size:17px}.pr .hd{color:var(--mu)}.pr .ar2{color:var(--mu);margin:0 8px}.pr b{color:var(--nw)}
+/**/.snip{font-size:14px;color:var(--mu);background:var(--soft);border-radius:8px;padding:6px 10px;margin:0 0 8px}
+mark.hl{background:#ffe680;color:inherit;border-radius:3px;padding:0 1px}
 .mine{font-size:17px;color:var(--mu);white-space:pre-wrap}
 .mk .tip{background:var(--card);margin-top:8px}.mk ul.why b{color:inherit}
 ins{color:var(--nw)}
@@ -332,11 +334,17 @@ function hookP(){app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{P={m
 /* ---------- 수업별 ---------- */
 let q='',lsel=null,ltab={},lf={};
 const dl=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(2);
+function hlMark(root,t){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('button,input,select,mark,h2,.sub,.chips')?2:(n.nodeValue.toLowerCase().includes(t)?1:2)});
+  const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{const v=n.nodeValue,l=v.toLowerCase(),f=document.createDocumentFragment();let i=0,j;
+    while((j=l.indexOf(t,i))>=0){f.append(v.slice(i,j));const m=document.createElement('mark');m.className='hl';m.textContent=v.slice(j,j+t.length);f.append(m);i=j+t.length}
+    f.append(v.slice(i));n.replaceWith(f)});
+  root.querySelectorAll('details').forEach(d=>{if(d.querySelector('mark.hl'))d.open=true})}
 function vLessons(){
   if(!lsel||!LI[lsel])lsel=LS[LS.length-1].id;const l=LI[lsel],pv=LS[l.i-1];const qq=q.trim().toLowerCase();
   let h=`<input id="q" type="search" placeholder="문장 찾기" value="${esc(q)}" aria-label="문장 찾기">
   <div class="chips" style="margin-top:10px">${LS.slice().reverse().map(x=>`<button data-l="${esc(x.id)}" class="${!qq&&x.id===lsel?'on':''}">${esc(x.d)}</button>`).join('')}</div>`;
-  if(qq){const c=D.cards.filter(x=>(x.n+' '+x.nk+' '+x.o+' '+x.c).toLowerCase().includes(qq));h+=`<p class="sm mu">${c.length}문장 찾음</p>`+c.slice(0,60).map(x=>sc(x,1)).join('')+(c.length?'':'<p class="empty">찾은 문장이 없어요.</p>');}
+  if(qq){const c=D.cards.filter(x=>[x.n,x.nk,x.o,x.f,x.c,...(x.nx||[]).flat(),...(x.k||[]).flat(),...(x.v||[]).flat()].join(' ').replace(/<[^>]+>/g,'').toLowerCase().includes(qq));c.sort((x,y)=>(String(y.n+' '+y.nk).toLowerCase().includes(qq)?1:0)-(String(x.n+' '+x.nk).toLowerCase().includes(qq)?1:0));h+=`<p class="sm mu">${c.length}문장 찾음</p>`+c.slice(0,60).map(x=>{const t=String(x.n+' '+x.nk).toLowerCase();if(t.includes(qq))return sc(x,1);const src=[x.o,x.f,...(x.nx||[]).flat(),...(x.k||[]).flat(),...(x.v||[]).flat()].map(v=>String(v||'').replace(/<[^>]+>/g,''));const v=src.find(v=>v.toLowerCase().includes(qq))||'';const i=v.toLowerCase().indexOf(qq),a=Math.max(0,i-45),z=Math.min(v.length,i+qq.length+45);return sc(x,1).replace('<div class="ctx">',`<div class="snip">${a>0?'…':''}${esc(v.slice(a,z))}${z<v.length?'…':''}</div><div class="ctx">`)}).join('')+(c.length?'':'<p class="empty">찾은 문장이 없어요.</p>');}
   else{
     h+=`<h2>${esc(l.d)} 수업</h2><p class="sub">${esc(l.t)} · ${l.cards.length}문장${l.min?' · '+l.min+'분':''}</p>
     <div class="mets${l.stat.share?'':' two'}"><div class="met"><div class="l">10단어당 교정</div><div class="v">${l.stat.e10.toFixed(1)}</div>${pv?`<div class="dl ${l.stat.e10<=pv.stat.e10?'up':'dn'}">${dl(l.stat.e10-pv.stat.e10)}</div>`:''}</div>
@@ -358,7 +366,7 @@ function vLessons(){
     if(tb==='ap'){h+=`<div class="row" style="margin:4px 0"><button class="btn pri grow" id="apgo">응용 문장으로 연습</button><button class="btn" id="hen">${hideEn?'영어 보기':'영어 가리기'}</button></div>`;
       h+=l.ap.map(a=>`<div class="card"><div style="font-weight:700">${esc(a.r)}</div><div class="sm mu" style="margin:2px 0 6px">${esc(a.why)}${a.g!=null?` · <a href="#weak/g${a.g}" style="color:var(--ac);font-weight:700">문제별 ${a.g+1}번 보기</a>`:''}</div>${a.s.map(p=>apRow(p)).join('')}</div>`).join('')}
   }
-  app.innerHTML=h;
+  app.innerHTML=h;if(qq)hlMark(app,qq);
   $('q').oninput=e=>{q=e.target.value;const p=e.target.selectionStart;render();const n=$('q');n.focus();try{n.setSelectionRange(p,p)}catch(_){}};
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lsel=b.dataset.l;q='';render();scrollTo(0,0)});
   app.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{ltab[lsel]=b.dataset.tb;render(1)});
