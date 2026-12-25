@@ -235,7 +235,7 @@ details.wy[open]>summary{background:var(--ac)}
 {
 const $=id=>document.getElementById(id), app=$('app');
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-const brk=h=>{h=String(h);let hd='';const m=h.match(/^(<b>[^<]*<\/b>)\s+([\s\S]+)$/);if(m){hd=m[1]+'<br>';h=m[2]}return hd+h.replace(/」\.\s+/g,'」<br>').replace(/([.!?])\s+(?=\S)/g,'$1<br>').replace(/」\s+(?!(?:하고|라고|라는|이라는|같은|때문|쪽|정도|대신|처럼|하는|뜻|느낌|꼴|중|등|안|옆|뒤|앞|둘)(?:[가-힣]*))(?=\S)/g,'」<br>')};
+const brk=h=>{h=String(h);let hd='';const m=h.match(/^(<b>[^<]*<\/b>)\s+([\s\S]+)$/);if(m){hd=m[1]+'<br>';h=m[2]}return hd+h.replace(/」\.\s+/g,'」<br>').replace(/([.!?])\s+(?=\S)/g,'$1<br>').replace(/」\s+(?!(?:하고|라고|라는|이라는|같은|때문|쪽|정도|대신|처럼|하는|뜻|느낌|꼴|중|등|안|옆|뒤|앞)(?:[가-힣]*))(?=\S)/g,'」<br>')};
 const rich=s=>esc(s).replace(/&lt;(\/?)(b|i|s|u|del|ins)( class=&quot;e&quot;)?&gt;/g,(m,a,t,c)=>'<'+a+t+(c?' class="e"':'')+'>');
 let VO=null;const vScore=v=>{const n=v.name||'',l=(v.lang||'').replace('_','-');if(!/^en/i.test(l))return -1e3;let s=0;
   if(/^en-US/i.test(l))s+=20;else if(/^en-(GB|AU|CA|IE)/i.test(l))s+=8;
