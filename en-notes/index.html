@@ -80,9 +80,10 @@ input[type=search]{width:100%}
 .pr{padding:9px 0;border-bottom:1px solid var(--ln)}.pr:last-child{border:0}.pr .w{font-size:17px}.pr .hd{color:var(--mu)}.pr .ar2{color:var(--mu);margin:0 8px}.pr b{color:var(--nw)}
 /**/.snip{font-size:14px;color:var(--mu);background:var(--soft);border-radius:8px;padding:6px 10px;margin:0 0 8px}
 mark.hl{background:#ffe680;color:inherit;border-radius:3px;padding:0 1px}
-details.qx{margin:-2px 0 8px}details.qx>summary{list-style:none;cursor:pointer;font-size:13.5px;color:var(--mu);display:flex;justify-content:space-between;gap:8px}
+details.qx{margin:3px 0 0}details.qx>summary{list-style:none;cursor:pointer;font-size:15px;color:var(--mu);display:flex;justify-content:space-between;gap:8px}
 details.qx>summary::-webkit-details-marker{display:none}details.qx>summary::after{content:"＋";flex:none}details.qx[open]>summary::after{content:"－"}
-details.qx[open]{background:var(--soft);border-radius:10px;padding:6px 10px 2px;margin:0 0 10px}details.qx .xp{margin-top:6px}details.qx .xi .k{font-size:14.5px}details.qx .xi .v{font-size:13.5px}
+details.qx[open]{background:var(--soft);border-radius:10px;padding:6px 10px 2px;margin:4px 0 0}details.qx .xp{margin-top:6px}details.qx .xi .k{font-size:15px}details.qx .xi .v{font-size:14.5px}
+.qh{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;margin:0 0 10px}.qq{flex:1}.qe{font-size:16px;line-height:1.45;color:var(--ink);opacity:.8}.qm{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.qd{font-size:12.5px;color:var(--mu);white-space:nowrap}
 .mine{font-size:17px;color:var(--mu);white-space:pre-wrap}
 .mk .tip{background:var(--card);margin-top:8px}.mk ul.why b{color:inherit}
 ins{color:var(--nw)}
@@ -272,6 +273,7 @@ const nwC={};function natH(c){if(nwC[c.id])return nwC[c.id];
   W.forEach((w,x)=>{if(keep[x]){fl();out+=(out?' ':'')+esc(w)}else run.push(w)});fl();
   return nwC[c.id]=out}
 const qxH=c=>{const q=D.qx&&D.qx[c.c];if(!q)return '';return `<details class="qx"><summary>${esc(q[0])}</summary>${q[1]&&q[1].length?`<div class="xp">${q[1].map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div></div>`).join('')}</div>`:''}</details>`};
+const qHead=(c,date,tg)=>`<div class="qh"><div class="qq"><div class="qe">${esc(c.c)}</div>${qxH(c)}</div>${date||tg?`<div class="qm">${date?`<span class="qd">${esc(date)}</span>`:''}${tg||''}</div>`:''}</div>`;
 function tail(c){const ok=isOk(c),asr=isAsr(c);let h='';
   if(c.nx&&c.nx.length)h+=`<div class="xp">${c.nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div></div>`).join('')}</div>`;
   if(asr)return h+fixBox(c);
@@ -287,7 +289,7 @@ function tail(c){const ok=isOk(c),asr=isAsr(c);let h='';
   return h}
 function sc(c,showLes){
   const tg=isAsr(c)?'<span class="tag">녹취 불명확</span>':isOk(c)?'<span class="tag g">맞게 말했어요</span>':partAsr(c)?'<span class="tag">녹취 일부 짐작</span>':'';
-  return `<div class="card${c.sm?' small':''}" data-cid="${esc(c.id)}"><div class="ctx"><span>${showLes?esc(lname(c.l))+' · ':''}${esc(c.c)}</span>${tg}</div>${qxH(c)}
+  return `<div class="card${c.sm?' small':''}" data-cid="${esc(c.id)}">${qHead(c,showLes?lname(c.l):'',tg)}
   <div class="nat">${natH(c)}${sayB(c.n)}${starC(c)}</div><div class="ko">${esc(c.nk)}</div>${tail(c)}</div>`}
 
 /* ---------- 말하기 연습 ---------- */
@@ -319,7 +321,7 @@ function vPractice(){
   h+=`<div class="bar" style="margin:8px 0 4px"><i style="width:${tot?Math.round(known/tot*100):0}%"></i></div>`;
   if(!ids.length){app.innerHTML=h+`<p class="empty">${P.mode==='again'?'다시 볼 문장이 없어요.':P.mode==='done'?'아직 없어요.':'문장이 없어요.'}</p>`;hookP();return}
   const id=ids[P.i],c=CI[id],a=AP[id];
-  h+=`<div class="card stud"${c?` data-cid="${esc(c.id)}"`:''}><div class="sm mu">${c?esc(lname(c.l))+' · '+esc(c.c):esc(a.ctx)}</div>${c?qxH(c):''}<div class="q">${esc(c?c.nk:a.ko)}</div>`;
+  h+=`<div class="card stud"${c?` data-cid="${esc(c.id)}"`:''}>${c?qHead(c,lname(c.l),''):`<div class="sm mu">${esc(a.ctx)}</div>`}<div class="q">${esc(c?c.nk:a.ko)}</div>`;
   if(!P.shown)h+=wrUI();
   else if(c)h+=mineH()+`<div class="ans">${natH(c)}${sayB(c.n)}${starC(c)}</div>${tail(c)}`;
   else h+=mineH()+`<div class="ans">${esc(a.en)}${sayB(a.en)}</div>${a.note?`<div class="tip">${esc(a.note)}</div>`:''}`;
