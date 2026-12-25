@@ -16,7 +16,7 @@
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#eef2f6,#0c141d);--card:light-dark(#ffffff,#132131);--ink:light-dark(#111418,#f2f4f7);--mu:light-dark(#5a6b7d,#9bb0c4);
---ac:light-dark(#1f5fbf,#7fb6f5);--acbg:light-dark(#e3eff9,#16324b);--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#2b7de0,#9cc9ff);
+--ac:light-dark(#1f5fbf,#7fb6f5);--acbg:light-dark(#e3eff9,#16324b);--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#2b7de0,#9cc9ff);--nw:light-dark(#0b6bff,#6fb3ff);
 --ln:light-dark(#d7e2ec,#24384d);--soft:light-dark(#f3f6fa,#182a3d);--good:light-dark(#2e7d5b,#7fd1a8);--goodbg:light-dark(#e9f5ef,#16302a)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -65,7 +65,8 @@ input[type=search]{width:100%}
 
 /* 문장 카드 */
 .ctx{font-size:13px;color:var(--mu);margin:0 0 6px;display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
-.nat{font-size:20px;font-weight:700;line-height:1.38;color:var(--ac)}
+.nat{font-size:20px;font-weight:700;line-height:1.38;color:var(--ink)}
+.nw{color:var(--nw)}
 .ko{font-size:15px;color:var(--mu);margin:4px 0 0}
 .small .nat{font-size:17px}
 .pt{border-left:3px solid var(--ac);padding:2px 0 2px 11px;margin:8px 0}.pt .k{font-weight:700;color:var(--ac)}.pt .v{font-size:14.5px}
@@ -78,7 +79,7 @@ input[type=search]{width:100%}
 .stud textarea:focus{outline:2px solid var(--ac);outline-offset:0;border-color:transparent}
 .mine{font-size:17px;color:var(--mu);white-space:pre-wrap}
 .mk .tip{background:var(--card);margin-top:8px}.mk ul.why b{color:inherit}
-ins{background:var(--acbg);border-radius:4px;padding:0 3px}
+ins{color:var(--nw)}
 details.fx{background:none;border:1px solid var(--ln);border-radius:12px;padding:2px 14px 6px;margin:12px 0 0}
 details.fx>summary{list-style:none;cursor:pointer;color:var(--ac);font-weight:700;font-size:14.5px;min-height:42px;display:flex;align-items:center;justify-content:space-between}
 details.fx>summary::-webkit-details-marker{display:none}
@@ -93,7 +94,7 @@ ul.why{margin:6px 0;padding-left:18px;font-size:14.5px}ul.why li{margin:3px 0}
 
 /* 연습 */
 .stud .q{font-size:23px;font-weight:700;line-height:1.4;margin:6px 0 16px}
-.stud .ans{font-size:20px;font-weight:700;color:var(--ac);line-height:1.4}
+.stud .ans{font-size:20px;font-weight:700;color:var(--ink);line-height:1.4}
 
 /* 수업 지표 */
 .mets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.mets.two{grid-template-columns:1fr 1fr}
@@ -242,6 +243,16 @@ function fixBox(c){const ok=isOk(c),asr=isAsr(c);let h='';
   if(c.u)h+=`<p class="sm mu">쓰는 상황 · ${esc(c.u)}</p>`;
   if(!h)return '';
   return `<details class="fx"><summary>${ok?'해설 보기':'고친 문장 · 해설 보기'}</summary>${h}</details>`}
+const tkn=w=>w.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9']/g,'');
+const nwC={};function natH(c){if(nwC[c.id])return nwC[c.id];
+  const W=String(c.n).split(/\s+/).filter(Boolean),K=W.map(tkn),O=String(c.o||'').split(/\s+/).map(tkn).filter(Boolean);
+  const n=K.length,m=O.length,L=Array.from({length:n+1},()=>new Int16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=K[i]&&K[i]===O[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const keep=new Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(K[i]&&K[i]===O[j]){keep[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  K.forEach((k,x)=>{if(!k)keep[x]=true});
+  let out='',run=[];const fl=()=>{if(run.length){out+=(out?' ':'')+`<span class="nw">${run.map(esc).join(' ')}</span>`;run=[]}};
+  W.forEach((w,x)=>{if(keep[x]){fl();out+=(out?' ':'')+esc(w)}else run.push(w)});fl();
+  return nwC[c.id]=out}
 function tail(c){const ok=isOk(c),asr=isAsr(c);let h='';
   if(c.nx&&c.nx.length)h+=`<div class="xp">${c.nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${esc(p[1])}</div></div>`).join('')}</div>`;
   if(asr)return h+fixBox(c);
@@ -258,7 +269,7 @@ function tail(c){const ok=isOk(c),asr=isAsr(c);let h='';
 function sc(c,showLes){
   const tg=isAsr(c)?'<span class="tag">녹취 불명확</span>':isOk(c)?'<span class="tag g">맞게 말했어요</span>':partAsr(c)?'<span class="tag">녹취 일부 짐작</span>':'';
   return `<div class="card${c.sm?' small':''}"><div class="ctx"><span>${showLes?esc(lname(c.l))+' · ':''}${esc(c.c)}</span>${tg}</div>
-  <div class="nat">${esc(c.n)}${sayB(c.n)}</div><div class="ko">${esc(c.nk)}</div>${tail(c)}${starB('c:'+c.id,c.n,c.nk)}</div>`}
+  <div class="nat">${natH(c)}${sayB(c.n)}</div><div class="ko">${esc(c.nk)}</div>${tail(c)}${starB('c:'+c.id,c.n,c.nk)}</div>`}
 
 /* ---------- 말하기 연습 ---------- */
 let P={mode:'today',les:'all',i:0,shown:false};
@@ -285,7 +296,7 @@ function vPractice(){
   const id=ids[P.i],c=CI[id],a=AP[id];
   h+=`<div class="card stud"><div class="sm mu">${c?esc(lname(c.l))+' · '+esc(c.c):esc(a.ctx)}</div><div class="q">${esc(c?c.nk:a.ko)}</div>`;
   if(!P.shown)h+=wrUI();
-  else if(c)h+=mineH()+`<div class="ans">${esc(c.n)}${sayB(c.n)}</div>${tail(c)}`;
+  else if(c)h+=mineH()+`<div class="ans">${natH(c)}${sayB(c.n)}</div>${tail(c)}`;
   else h+=mineH()+`<div class="ans">${esc(a.en)}${sayB(a.en)}</div>${a.note?`<div class="tip">${esc(a.note)}</div>`:''}`;
   if(P.shown)h+=`<div class="btns"><button class="btn" id="re">다시 볼래요</button><button class="btn pri" id="ok">외웠어요</button></div>`;
   h+=`</div><div class="btns"><button class="btn" id="prev">이전</button><button class="btn" id="next">다음</button></div>`;
