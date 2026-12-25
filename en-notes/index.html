@@ -91,6 +91,8 @@ ul.why{margin:6px 0;padding-left:18px;font-size:14.5px}ul.why li{margin:3px 0}
 .pair{padding:5px 0}.pair .t{font-weight:600}.pair .m{font-size:14px;color:var(--mu)}
 .star{border:0;background:none;color:var(--mu);font-size:22px;line-height:1;min-height:36px;min-width:36px;padding:0;margin-top:4px}
 .star.on{color:#f5b400;font-weight:700}
+.selstar{position:fixed;z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:var(--card);color:var(--mu);font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.15)}.selstar.on{color:#f5b400}
+ul.why li{margin:7px 0;line-height:1.55}.xi .v{line-height:1.55}
 .star.s{font-size:18px;min-height:28px;min-width:28px;margin:0 0 0 4px;vertical-align:-2px}
 
 /* 연습 */
@@ -140,6 +142,7 @@ svg.ch{width:100%;height:auto;display:block;color:var(--mu)}
 {
 const $=id=>document.getElementById(id), app=$('app');
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const brk=h=>{h=String(h);let hd='';const m=h.match(/^(<b>[^<]*<\/b>)\s+([\s\S]+)$/);if(m){hd=m[1]+'<br>';h=m[2]}return hd+h.replace(/」\.\s+/g,'」<br>').replace(/([.!?」])\s+(?=\S)/g,'$1<br>')};
 const rich=s=>esc(s).replace(/&lt;(\/?)(b|i|s|del|ins)( class=&quot;e&quot;)?&gt;/g,(m,a,t,c)=>'<'+a+t+(c?' class="e"':'')+'>');
 let VO=null;const vScore=v=>{const n=v.name||'',l=(v.lang||'').replace('_','-');if(!/^en/i.test(l))return -1e3;let s=0;
   if(/^en-US/i.test(l))s+=20;else if(/^en-(GB|AU|CA|IE)/i.test(l))s+=8;
@@ -239,6 +242,7 @@ function mark(id,ok){const t=DAY(),o=st.c[id]||{b:0,n:0},b=ok?Math.min((o.b||0)+
 const starOn=k=>st.star[k]&&st.star[k].on;
 const starB=(k,en,ko)=>`<button class="star${starOn(k)?' on':''}" data-star="${esc(k)}" data-en="${esc(en)}" data-ko="${esc(ko)}" aria-label="외울 표현에 저장">${starOn(k)?'★':'☆'}</button>`;
 const xk=t=>'x:'+String(t).toLowerCase().replace(/\s+/g,' ').trim();
+const starC=c=>{const k='c:'+c.id;return `<button class="star s${starOn(k)?' on':''}" data-star="${esc(k)}" data-en="${esc(c.n)}" data-ko="${esc(c.nk)}" aria-label="외울 표현에 저장">${starOn(k)?'★':'☆'}</button>`};
 const starS=(en,ko)=>{const k=xk(en);return `<button class="star s${starOn(k)?' on':''}" data-star="${esc(k)}" data-en="${esc(en)}" data-ko="${esc(ko)}" aria-label="외울 표현에 저장">${starOn(k)?'★':'☆'}</button>`};
 const nxp=c=>c.nx&&c.nx.length?`<div class="lab">표현 풀이</div>`+c.nx.map(p=>`<div class="pt"><div class="k">${esc(p[0])}</div><div class="v">${esc(p[1])}</div></div>`).join(''):'';
 function fixBox(c){const ok=isOk(c),asr=isAsr(c);let h='';
@@ -263,10 +267,10 @@ const nwC={};function natH(c){if(nwC[c.id])return nwC[c.id];
   W.forEach((w,x)=>{if(keep[x]){fl();out+=(out?' ':'')+esc(w)}else run.push(w)});fl();
   return nwC[c.id]=out}
 function tail(c){const ok=isOk(c),asr=isAsr(c);let h='';
-  if(c.nx&&c.nx.length)h+=`<div class="xp">${c.nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${esc(p[1])}</div></div>`).join('')}</div>`;
+  if(c.nx&&c.nx.length)h+=`<div class="xp">${c.nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div></div>`).join('')}</div>`;
   if(asr)return h+fixBox(c);
   if(!ok){const why=(c.e&&c.e.length)?c.e:(c.nt||[]).map(p=>`<b>${p[0]}</b> ${p[1]}`);
-    h+=`<div class="mk"><div class="said">${c.od?rich(c.od):esc(c.o)}</div><div class="ar" aria-hidden="true">↓</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}${starS(c.f,c.nk)}</div>${why.length?`<ul class="why">${why.map(t=>`<li>${rich(t)}</li>`).join('')}</ul>`:''}${c.w?`<div class="tip">${rich(c.w)}</div>`:''}${sameRow(c)}</div>`}
+    h+=`<div class="mk"><div class="said">${c.od?rich(c.od):esc(c.o)}</div><div class="ar" aria-hidden="true">↓</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}${starS(c.f,c.nk)}</div>${why.length?`<ul class="why">${why.map(t=>`<li>${brk(rich(t))}</li>`).join('')}</ul>`:''}${c.w?`<div class="tip">${brk(rich(c.w))}</div>`:''}${sameRow(c)}</div>`}
   else{if(c.w)h+=`<div class="tip">${rich(c.w)}</div>`;h+=sameRow(c)}
   let x='';
   if(ok&&(c.sm||c.o!==c.f))x+=`<p class="said" style="margin:2px 0 6px">내가 한 말 · ${esc(c.o)}</p>`;
@@ -277,8 +281,8 @@ function tail(c){const ok=isOk(c),asr=isAsr(c);let h='';
   return h}
 function sc(c,showLes){
   const tg=isAsr(c)?'<span class="tag">녹취 불명확</span>':isOk(c)?'<span class="tag g">맞게 말했어요</span>':partAsr(c)?'<span class="tag">녹취 일부 짐작</span>':'';
-  return `<div class="card${c.sm?' small':''}"><div class="ctx"><span>${showLes?esc(lname(c.l))+' · ':''}${esc(c.c)}</span>${tg}</div>
-  <div class="nat">${natH(c)}${sayB(c.n)}</div><div class="ko">${esc(c.nk)}</div>${tail(c)}${starB('c:'+c.id,c.n,c.nk)}</div>`}
+  return `<div class="card${c.sm?' small':''}" data-cid="${esc(c.id)}"><div class="ctx"><span>${showLes?esc(lname(c.l))+' · ':''}${esc(c.c)}</span>${tg}</div>
+  <div class="nat">${natH(c)}${sayB(c.n)}${starC(c)}</div><div class="ko">${esc(c.nk)}</div>${tail(c)}</div>`}
 
 /* ---------- 말하기 연습 ---------- */
 let P={mode:'today',les:'all',i:0,shown:false};
@@ -309,9 +313,9 @@ function vPractice(){
   h+=`<div class="bar" style="margin:8px 0 4px"><i style="width:${tot?Math.round(known/tot*100):0}%"></i></div>`;
   if(!ids.length){app.innerHTML=h+`<p class="empty">${P.mode==='again'?'다시 볼 문장이 없어요.':P.mode==='done'?'아직 없어요.':'문장이 없어요.'}</p>`;hookP();return}
   const id=ids[P.i],c=CI[id],a=AP[id];
-  h+=`<div class="card stud"><div class="sm mu">${c?esc(lname(c.l))+' · '+esc(c.c):esc(a.ctx)}</div><div class="q">${esc(c?c.nk:a.ko)}</div>`;
+  h+=`<div class="card stud"${c?` data-cid="${esc(c.id)}"`:''}><div class="sm mu">${c?esc(lname(c.l))+' · '+esc(c.c):esc(a.ctx)}</div><div class="q">${esc(c?c.nk:a.ko)}</div>`;
   if(!P.shown)h+=wrUI();
-  else if(c)h+=mineH()+`<div class="ans">${natH(c)}${sayB(c.n)}</div>${tail(c)}`;
+  else if(c)h+=mineH()+`<div class="ans">${natH(c)}${sayB(c.n)}${starC(c)}</div>${tail(c)}`;
   else h+=mineH()+`<div class="ans">${esc(a.en)}${sayB(a.en)}</div>${a.note?`<div class="tip">${esc(a.note)}</div>`:''}`;
   if(P.shown)h+=`<div class="btns"><button class="btn" id="re">다시 볼래요</button><button class="btn pri" id="ok">외웠어요</button></div>`;
   h+=`</div><div class="btns"><button class="btn" id="prev">이전</button><button class="btn" id="next">다음</button></div>`;
@@ -347,7 +351,7 @@ function vLessons(){
       if(f==='fix')c=c.filter(x=>!isOk(x)&&!isAsr(x));if(f==='ok')c=c.filter(isOk);h+=c.map(x=>sc(x)).join('')}
     if(tb==='talk'){const txs=new Set((l.tx||[]).map(t=>t[0].toLowerCase()));
       h+=l.talk.map(t=>{if(t[0]==='v')return `<div class="tk v"><div class="bb">${esc(t[1])}</div></div>`;
-        if(t[0]==='t'){const x=t[3]||{};return `<div class="tk t"><div class="bb"><div class="who">선생님</div><div class="en">${esc(x.e||t[1])}${sayB(x.e||t[1])}</div>${x.k?`<div class="kr">${esc(x.k)}</div>`:''}${x.x&&x.x.length?`<div class="ex">${x.x.map(p=>`<div><b>${esc(p[0])}</b>${starS(p[0],p[1])} ${esc(p[1])}</div>`).join('')}</div>`:''}</div></div>`}
+        if(t[0]==='t'){const x=t[3]||{};return `<div class="tk t"><div class="bb"><div class="who">선생님</div><div class="en">${esc(x.e||t[1])}${sayB(x.e||t[1])}</div>${x.k?`<div class="kr">${esc(x.k)}</div>`:''}${x.x&&x.x.length?`<div class="ex">${x.x.map(p=>`<div><b>${esc(p[0])}</b>${starS(p[0],p[1])}<br>${brk(esc(p[1]))}</div>`).join('')}</div>`:''}</div></div>`}
         const nat=t[2].map(i=>l.cards[i]).filter(Boolean).map(c=>esc(c.n)).join(' ');
         return `<div class="tk m"><div class="bb"><div class="who">나</div>${esc(t[1])}${nat?`<div class="nt">→ ${nat}</div>`:''}</div></div>`}).join('');
       if(l.tx)h+=`<p class="sm mu" style="text-align:center;margin-top:16px">이 수업 선생님 표현 ${l.tx.length}개는 <a href="#phr" style="color:var(--ac);font-weight:700">외울 표현</a>에 내 예문과 함께 있어요.</p>`}
@@ -463,6 +467,17 @@ addEventListener('hashchange',route);
 app.addEventListener('click',e=>{const sm=e.target.closest('[data-same]');if(sm){e.preventDefault();sameBack=location.hash||'#practice';sameN=30;location.hash='#same/'+encodeURIComponent(sm.dataset.same);return}
   const b=e.target.closest('[data-say]');if(b){e.preventDefault();e.stopPropagation();speak(b.dataset.say);return}
   const s=e.target.closest('[data-star]');if(s){e.preventDefault();const k=s.dataset.star,on=!starOn(k);st.star[k]={on,en:s.dataset.en,ko:s.dataset.ko,t:Date.now()};save();s.classList.toggle('on',on);s.textContent=on?'★':'☆'}});
+const selB=document.createElement('button');selB.className='selstar';selB.type='button';selB.textContent='☆';selB.setAttribute('aria-label','외울 표현에 저장');selB.hidden=true;document.body.appendChild(selB);let selT='',selK='';
+const selCheck=()=>{const sel=getSelection();const t=sel&&!sel.isCollapsed?String(sel).replace(/\s+/g,' ').trim():'';
+  if(!t||t.length>120||!/[A-Za-z]/.test(t)||/[가-힣]/.test(t)||!app.contains(sel.anchorNode)){selB.hidden=true;return}
+  const card=sel.anchorNode.parentElement&&sel.anchorNode.parentElement.closest('[data-cid]');selT=t;selK=card?(CI[card.dataset.cid]||{}).nk||'':'';
+  const r=sel.getRangeAt(0).getBoundingClientRect();const k=xk(t);selB.textContent=starOn(k)?'★':'☆';selB.classList.toggle('on',starOn(k));
+  selB.style.left=Math.max(8,Math.min(innerWidth-52,r.left+r.width/2-22))+'px';selB.style.top=(r.top>60?r.top-50:r.bottom+8)+'px';selB.hidden=false};
+document.addEventListener('selectionchange',()=>{clearTimeout(selB._t);selB._t=setTimeout(selCheck,250)});
+addEventListener('scroll',()=>{selB.hidden=true},{passive:true});
+selB.addEventListener('mousedown',e=>e.preventDefault());
+selB.onclick=()=>{const k=xk(selT),on=!starOn(k);st.star[k]={on,en:selT,ko:selK,t:Date.now()};save();selB.textContent=on?'★':'☆';selB.classList.toggle('on',on);
+  document.querySelectorAll('[data-star="'+CSS.escape(k)+'"]').forEach(b=>{b.classList.toggle('on',on);b.textContent=on?'★':'☆'})};
 addEventListener('claude:export',e=>{if(!D)return;e.detail.setRows('#app',D.cards.map(x=>({'수업':lname(x.l),'상황':x.c,'뜻':x.nk,'자연스러운 표현':x.n,'내가 한 말':x.o})))});
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{prep(d);route();initCloud()}).catch(()=>{const l=$('load');if(l)l.textContent='자료를 불러오지 못했어요. 새로고침해 주세요.'});
 }
