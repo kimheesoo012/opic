@@ -462,7 +462,7 @@ function deckIds(){const t=DAY();if(P._ids)return P._ids;
   if(P.mode==='today')return plan().ids;
   let c=pool();if(P.les!=='all')c=c.filter(x=>x.l===P.les);
   const mem=x=>isM(st.c[x.id]);
-  if(P.mode==='all')c=c.filter(x=>!mem(x));
+  if(P.mode==='all'){const ag=x=>st.c[x.id]&&!st.c[x.id].b&&st.c[x.id].d>t;c=c.filter(x=>!mem(x)&&(!st.c[x.id]||!st.c[x.id].b||st.c[x.id].d<=t));c=[...c.filter(x=>!ag(x)),...c.filter(ag)]}
   if(P.mode==='done')c=c.filter(mem);
   if(P.mode==='again')c=c.filter(x=>st.c[x.id]&&st.c[x.id].b===0&&!isM(st.c[x.id]));
   if(P.mode==='weak')return pickAp(focusKey(),8);
@@ -511,7 +511,7 @@ function vPractice(){
   if($('qbl'))$('qbl').onclick=()=>{const q=qSay(c.c);if($('qbl').classList.contains('on')&&q)speak(q);P.qv=true;$('qbl').classList.add('on')};
   if(qOnly&&P._spk!==id){P._spk=id;const qs=qSay(c.c);if(qs)speak(qs)}
   if($('show'))$('show').onclick=()=>{if($('tx'))P.tx=$('tx').value;addTry(id);P.shown=true;render();speak(c?c.n:a.en)};
-  const nx=r=>{mark(id,r);P.shown=false;P.qs=false;P.qv=false;P.tx='';if(P.mode==='today'&&!P._ids){const u=und(P.i+1);P.i=u>=0?u:P.i+1}else if(!P._ids&&((P.mode==='again'&&r!=='again')||(P.mode==='all'&&r==='ok')||(P.mode==='done'&&r!=='ok'))){}else P.i++;render()};
+  const nx=r=>{mark(id,r);P.shown=false;P.qs=false;P.qv=false;P.tx='';if(P.mode==='today'&&!P._ids){const u=und(P.i+1);P.i=u>=0?u:P.i+1}else if(!P._ids&&((P.mode==='again'&&r!=='again')||P.mode==='all'||(P.mode==='done'&&r!=='ok'))){}else P.i++;render()};
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>nx(b.dataset.r));
   $('prev').onclick=()=>{P.i=(P.i-1+ids.length)%ids.length;P.shown=false;P.qs=false;P.qv=false;P.tx='';render()};
   $('next').onclick=()=>{P.i=(P.i+1)%ids.length;P.shown=false;P.qs=false;P.qv=false;P.tx='';render()}}
