@@ -231,6 +231,10 @@ const auPre=t=>{try{const n=AU.get(auK(t));if(n&&!AUG)auPack(n).catch(()=>{})}ca
 const auPlay=(src,t)=>{try{speechSynthesis.cancel()}catch(e){}try{if(AEL)AEL.pause();AEL=new Audio(src);AEL.onerror=()=>ttsS(t);const pr=AEL.play();if(pr&&pr.catch)pr.catch(()=>ttsS(t))}catch(e){ttsS(t)}};
 let SAYT='';const isPlaying=()=>{try{return (AEL&&!AEL.paused&&!AEL.ended)||speechSynthesis.speaking}catch(e){return false}};
 const stopSay=()=>{try{if(AEL)AEL.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
+const HG=/[\uac00-\ud7a3\u3131-\u318e]/;
+const qSay=t=>{t=String(t||'');if(!HG.test(t))return t;const s0=t.replace(/\([^)]*\)/g,m=>HG.test(m)?' ':m);
+  const tk=s0.split(/\s+/).filter(Boolean).concat(['가']);let best=[],cur=[];for(const w of tk){if(HG.test(w)){if(cur.length>best.length)best=cur;cur=[]}else cur.push(w)}
+  const s=best.join(' '),n=best.filter(w=>/[A-Za-z]/.test(w)).length;return n>=3&&/[.?!]$/.test(s)&&!/(\.\.\.|…)$/.test(s)?s:''};
 const speak=t=>{const k=auK(t),n=AU.get(k);if(!n)return ttsS(t);if(AUG)return auPlay(AUB+k+'.mp3',t);
   if(AUC[k])return auPlay(AUC[k],t);auPack(n).then(m=>{if(!m[k])return ttsS(t);const b=atob(m[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);AUC[k]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}));auPlay(AUC[k],t)}).catch(()=>ttsS(t))};
 const sayB=t=>`<button class="say" data-say="${esc(t)}">듣기</button>`;
@@ -455,7 +459,7 @@ function vPractice(){
     $('more').onclick=()=>{const add=pickSpeak(6,p.ids);if(!add.length)return;p.ids.push(...add);save();P.i=p.ids.length-add.length;P.shown=false;P.qs=false;P.qv=false;P.tx='';render()};return}
   const id=ids[P.i],c=CI[id],a=AP[id];
   const qOnly=c&&!P.qs&&!P.shown;
-  h+=`<div class="card stud"${c?` data-cid="${esc(c.id)}"`:''}>${qOnly?`<div class="qh"><div class="qq"><div class="qe"><span class="qblur${P.qv?' on':''}" id="qbl">${esc(c.c)}</span>${sayB(c.c)}</div></div><div class="qm"><span class="qd"><i class="td ${(LI[c.l]||{}).tc||'uk'}"></i>${esc(lname(c.l))}</span></div></div><div class="btns"><button class="btn pri" id="qs">해석 보기</button></div>`:(c?qHead(c,lname(c.l),''):`<div class="sm mu">${esc(a.ctx)}</div>`)+`<div class="q">${esc(c?c.nk:a.ko)}</div>`}`;
+  h+=`<div class="card stud"${c?` data-cid="${esc(c.id)}"`:''}>${qOnly?`<div class="qh"><div class="qq"><div class="qe"><span class="qblur${P.qv||!qSay(c.c)?' on':''}" id="qbl">${esc(c.c)}</span>${qSay(c.c)?sayB(qSay(c.c)):''}</div></div><div class="qm"><span class="qd"><i class="td ${(LI[c.l]||{}).tc||'uk'}"></i>${esc(lname(c.l))}</span></div></div><div class="btns"><button class="btn pri" id="qs">해석 보기</button></div>`:(c?qHead(c,lname(c.l),''):`<div class="sm mu">${esc(a.ctx)}</div>`)+`<div class="q">${esc(c?c.nk:a.ko)}</div>`}`;
   if(qOnly){}
   else if(!P.shown)h+=wrUI();
   else if(c)h+=triesH(id,!!(P.tx&&P.tx.trim()))+mineH()+body(c,true);
@@ -465,7 +469,7 @@ function vPractice(){
   app.innerHTML=h;hookP();hookW();
   if($('qs'))$('qs').onclick=()=>{P.qs=true;render()};
   if($('qbl'))$('qbl').onclick=()=>{P.qv=true;$('qbl').classList.add('on')};
-  if(qOnly&&P._spk!==id){P._spk=id;speak(c.c)}
+  if(qOnly&&P._spk!==id){P._spk=id;const qs=qSay(c.c);if(qs)speak(qs)}
   if($('show'))$('show').onclick=()=>{if($('tx'))P.tx=$('tx').value;addTry(id);P.shown=true;render();speak(c?c.n:a.en)};
   const nx=r=>{mark(id,r);P.shown=false;P.qs=false;P.qv=false;P.tx='';if(P.mode==='today'&&!P._ids){const u=und(P.i+1);P.i=u>=0?u:P.i+1}else if(!P._ids&&((P.mode==='again'&&r!=='again')||(P.mode==='all'&&r==='ok')||(P.mode==='done'&&r!=='ok'))){}else P.i++;render()};
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>nx(b.dataset.r));
