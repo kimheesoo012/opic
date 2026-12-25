@@ -77,6 +77,7 @@ input[type=search]{width:100%}
 .btns .ic{flex:0 0 52px;font-size:19px;padding:0}.btns .ic.on{border-color:var(--ac);color:var(--ac)}
 .stud textarea{width:100%;font:inherit;font-size:17px;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--card);color:var(--ink);resize:vertical}
 .stud textarea:focus{outline:2px solid var(--ac);outline-offset:0;border-color:transparent}
+.pr{padding:9px 0;border-bottom:1px solid var(--ln)}.pr:last-child{border:0}.pr .w{font-size:17px}.pr .hd{color:var(--mu)}.pr .ar2{color:var(--mu);margin:0 8px}.pr b{color:var(--nw)}
 .mine{font-size:17px;color:var(--mu);white-space:pre-wrap}
 .mk .tip{background:var(--card);margin-top:8px}.mk ul.why b{color:inherit}
 ins{color:var(--nw)}
@@ -132,7 +133,7 @@ svg.ch{width:100%;height:auto;display:block;color:var(--mu)}
 <body>
 <header><div class="in"><h1>영어 회화 교정 노트</h1><p id="sum">불러오는 중…</p>
 <nav id="nav" aria-label="메뉴">
-<a href="#practice" data-t="practice">말하기 연습</a><a href="#lessons" data-t="lessons">수업별</a><a href="#weak" data-t="weak">문제별</a><a href="#phr" data-t="phr">외울 표현</a><a href="#growth" data-t="growth">성장 기록</a>
+<a href="#practice" data-t="practice">말하기 연습</a><a href="#lessons" data-t="lessons">수업별</a><a href="#weak" data-t="weak">문제별</a><a href="#pron" data-t="pron">발음</a><a href="#phr" data-t="phr">외울 표현</a><a href="#growth" data-t="growth">성장 기록</a>
 </nav></div></header>
 <main id="app"><p class="empty" id="load">불러오는 중…</p></main>
 <script>
@@ -436,9 +437,13 @@ function vGrowth(){const last=LS[LS.length-1],pv=LS[LS.length-2],t=DAY();
 
 /* ---------- 길 ---------- */
 let R={v:'practice'};
+function vPron(){const L=D.pron||[];const by={};L.forEach(x=>(by[x.l]=by[x.l]||[]).push(x));
+  let h='';LS.slice().reverse().forEach(l=>{const a=by[l.id];if(!a)return;
+    h+=`<h3>${esc(l.d)}</h3><div class="card">${a.map(x=>{const c=CI[x.id];return `<div class="pr"><div class="w"><span class="hd">${esc(x.h)}</span><span class="ar2">→</span><b>${esc(x.s)}</b>${sayB(x.s)}${starS(x.s,x.h)}</div>${x.x?`<div class="sm mu">${esc(x.x)}</div>`:''}${c?`<div class="sm mu">${esc(c.f)}</div>`:''}</div>`}).join('')}</div>`});
+  app.innerHTML=h||'<p class="empty">없어요.</p>'}
 function render(keep){if(!D)return;const y=scrollY;
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===(R.v==='same'?(sameBack.slice(1).split('/')[0]||'lessons'):R.v)));
-  if(R.v==='same')vSame(R.a);else if(R.v==='lessons')vLessons();else if(R.v==='weak')vWeak(R.a);else if(R.v==='phr')vPhr();else if(R.v==='growth')vGrowth();else vPracticeOr();
+  if(R.v==='same')vSame(R.a);else if(R.v==='lessons')vLessons();else if(R.v==='weak')vWeak(R.a);else if(R.v==='phr')vPhr();else if(R.v==='pron')vPron();else if(R.v==='growth')vGrowth();else vPracticeOr();
   if(keep)scrollTo(0,y)}
 function vPracticeOr(){if(custom){const ids=custom;P._c=ids}else P._c=null;vPracticeCustom()}
 function vPracticeCustom(){if(!P._c)return vPractice();
