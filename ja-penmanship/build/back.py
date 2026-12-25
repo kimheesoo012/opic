@@ -52,10 +52,15 @@ def sources(days,longs):
 ['악센트',a('https://github.com/mifunetoshiro/kanjium','Kanjium')+' — Uros O., CC BY-SA 4.0','도쿄식. 데이터에 없는 말에는 표시하지 않았습니다.'],
 ['한국 한자음','libhangul 한자 사전·KANJIDIC2','훈음의 음을 대조했습니다. 훈(새김)은 널리 쓰이는 것을 골랐습니다.'],
 ['후리가나','SudachiPy 사전 분석 + 사람이 지정한 읽기','문맥에 따라 갈리는 말은 직접 지정했습니다.']])}</table>
-<h2>글꼴<small>모두 SIL Open Font License 1.1</small></h2><p>Klee One(楷書 견본) · Zen Kurenaido를 변형한 「Tenarai Jitsuyo」(실용체 견본: 기울기 2.4° 추가, 가나 86%로 축소, 가나의 폭 조정) · Zen Old Mincho(인쇄체) · Zen Kaku Gothic New(일본어 화면 글자) · Pretendard(한국어). 견본 글씨는 글꼴이며, 실제 사람이 쓴 글씨가 아닙니다.</p>''','부록',(1,'출처·검증·라이선스'))
+<h2>글꼴<small>모두 SIL Open Font License 1.1</small></h2><p>Klee One(楷書 견본) · Zen Kurenaido를 변형한 「Tenarai Jitsuyo」(실용체 견본: 기울기 2.4° 추가, 가나 86%로 축소, 가나의 폭 조정) · Zen Old Mincho(인쇄체) · Zen Kaku Gothic New(일본어 화면 글자) · Pretendard(한국어). 견본 글씨는 글꼴이며, 실제 사람이 쓴 글씨가 아닙니다.</p>
+<h2>손글씨 연습 사이트<small>2026년 12월에 각 사이트에서 직접 확인. 자료는 이 책에 싣지 않았습니다</small></h2><table style="font-size:8.6pt">{tr([
+[a('https://www.sei-sho.jp/tehon.html/','青霄書法会'),'사람이 쓴 견본 PDF 18종. 볼펜 글씨는 가나·漢字のくずし方·一筆箋·手紙·詩','무료, 개인 연습용. 재배포 금지'],
+[a('https://penji-lab.com/','ペン字ラボ'),'입력한 문장으로 가로·세로 따라 쓰기 PDF 만들기','무료, 가입 불필요. 비상업적 이용'],
+[a('https://hiyoriclub.tokyo/pen/','日和ラボ'),'문학 작품 39편의 따라 쓰기 PDF','개인·교육용 무료. 재배포 금지'],
+['ペンにゃる','사이트의 보안 차단으로 열지 못해 확인하지 못했습니다.','—']])}</table>''','부록',(1,'출처·검증·라이선스'))
     lit=[(f'<a class="lk" href="#d{d["n"]:02d}-r">DAY {d["n"]:02d}</a>',d['src'],d['card']) for d in days if d['kind']=='L']+[(f'<a class="lk" href="#long{x["n"]}">長文 {x["n"]}</a>',x['src'],tuple(x['file'].split('/'))) for x in longs if x['kind']=='L']
     from lesson import SRCURL
     page('src2','<h1>문학 작품과 이용 조건<small>저작권이 소멸한 작품만 실었습니다</small></h1><table style="font-size:8.8pt;margin-top:2mm"><tr><th>쪽</th><th>작품</th><th>靑空文庫</th></tr>'.replace('靑','青')+tr([[p,f'<span class="ja" style="font-size:10pt">{E(s)}</span>',a(SRCURL%c,'図書カード')] for p,s,c in lit])+'''</table>
 <ul style="margin-top:2.5mm;line-height:1.8"><li>본문은 青空文庫의 공개 텍스트와 글자 단위로 대조했습니다. 옛 표기는 그대로 두고 후리가나만 더했습니다. 일부만 실은 글에는 앞뒤가 있으므로 원문 전체를 읽어 보세요.</li><li>작가 이름이 없는 글과 모든 예문·모범 답안은 이 교재를 위해 AI의 도움으로 새로 쓴 것입니다. 사전과 자동 대조를 거쳤지만 <b>일본어 모어 화자의 감수는 받지 않았습니다.</b> 어색한 문장을 발견하면 사전과 용례로 다시 확인해 주세요.</li><li>작품의 권리 상태는 青空文庫가 일본에서 저작권이 소멸한 작품으로 공개한 것을 근거로 했습니다. 번역인 『茶の本』(村岡博 訳)도 같습니다. 일본 밖에서 다시 배포할 때는 그 나라의 보호 기간을 확인하세요.</li><li>참고한 손글씨 사진은 측정에만 썼고 이 책에 싣지 않았습니다.</li></ul>
 <h2>이 책의 이용 조건</h2><p>KanjiVG·KANJIDIC2·JMdict·Kanjium의 데이터를 포함하므로, 이 책의 획순 그림과 사전 정보를 다시 배포할 때는 위 출처를 밝히고 같은 조건(CC BY-SA)을 지켜야 합니다. 개인 학습과 인쇄는 자유입니다.</p>
-<h2>더 찾아보기</h2><div class="two" style="line-height:2">'''+''.join(f'<div>{a(u,t)}<br><span class="sub">{s}</span></div>' for u,t,s in [('https://www.aozora.gr.jp/','青空文庫','저작권이 소멸한 일본 문학'),(B+'kokugo_nihongo/kokugo_shisaku/joyokanjihyo_sakuin/','常用漢字表の音訓索引','문화청의 공식 음훈'),('https://kanjivg.tagaini.net/viewer.html','KanjiVG Viewer','이 책에 없는 한자의 획순'),('https://shonagon.ninjal.ac.jp/','少納言','국립국어연구소의 말뭉치 검색'),('https://penji-lab.com/','ペン字ラボ','입력한 문장으로 A4·B5 따라 쓰기 PDF를 만드는 무료 사이트. 가입 불필요, 개인의 비상업적 이용이 조건')])+'</div>','부록')
+<h2>더 찾아보기</h2><div class="two" style="line-height:2">'''+''.join(f'<div>{a(u,t)}<br><span class="sub">{s}</span></div>' for u,t,s in [('https://www.aozora.gr.jp/','青空文庫','저작권이 소멸한 일본 문학'),(B+'kokugo_nihongo/kokugo_shisaku/joyokanjihyo_sakuin/','常用漢字表の音訓索引','문화청의 공식 음훈'),('https://kanjivg.tagaini.net/viewer.html','KanjiVG Viewer','이 책에 없는 한자의 획순'),('https://shonagon.ninjal.ac.jp/','少納言','국립국어연구소의 말뭉치 검색')])+'</div>','부록')
