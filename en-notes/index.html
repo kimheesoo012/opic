@@ -536,12 +536,7 @@ function vLessons(){
   <div class="lnav">${LS.map(x=>`<button data-l="${esc(x.id)}" class="ld ${x.tc||'uk'}${!qq&&x.id===lsel?' on':''}" aria-label="${esc(x.d)}" title="${esc(x.d)}">${x.i+1}</button>`).join('')}</div>`;
   if(qq){const c=D.cards.filter(x=>[x.n,x.nk,x.o,x.f,x.c,...(x.nx||[]).flat(),...(x.k||[]).flat(),...(x.v||[]).flat()].join(' ').replace(/<[^>]+>/g,'').toLowerCase().includes(qq));c.sort((x,y)=>(String(y.n+' '+y.nk).toLowerCase().includes(qq)?1:0)-(String(x.n+' '+x.nk).toLowerCase().includes(qq)?1:0));h+=`<p class="sm mu">${c.length}문장 찾음</p>`+c.slice(0,60).map(x=>{const t=String(x.n+' '+x.nk).toLowerCase();if(t.includes(qq))return sc(x,1);const src=[x.o,x.f,...(x.nx||[]).flat(),...(x.k||[]).flat(),...(x.v||[]).flat()].map(v=>String(v||'').replace(/<[^>]+>/g,''));const v=src.find(v=>v.toLowerCase().includes(qq))||'';const i=v.toLowerCase().indexOf(qq),a=Math.max(0,i-45),z=Math.min(v.length,i+qq.length+45);return sc(x,1).replace('<div class="ctx">',`<div class="snip">${a>0?'…':''}${esc(v.slice(a,z))}${z<v.length?'…':''}</div><div class="ctx">`)}).join('')+(c.length?'':'<p class="empty">찾은 문장이 없어요.</p>');}
   else{
-    h+=`<h2>${esc(l.t)}</h2><p class="sub">${esc(l.d)} · ${l.cards.length}문장${l.min?' · '+l.min+'분':''}</p>
-    <div class="mets${l.stat.share?'':' two'}"><div class="met"><div class="l">10단어당 교정</div><div class="v">${l.stat.e10.toFixed(1)}</div>${pv?`<div class="dl ${l.stat.e10<=pv.stat.e10?'up':'dn'}">${dl(l.stat.e10-pv.stat.e10)}</div>`:''}</div>
-    <div class="met"><div class="l">맞게 말한 문장</div><div class="v">${l.stat.okp}%</div>${pv?`<div class="dl ${l.stat.okp>=pv.stat.okp?'up':'dn'}">${l.stat.okp-pv.stat.okp>=0?'+':'−'}${Math.abs(l.stat.okp-pv.stat.okp)}%p</div>`:''}</div>
-    ${l.stat.share?`<div class="met"><div class="l">내 말 비중</div><div class="v">${l.stat.share}%</div></div>`:''}</div>`;
-    const GW=D.grow.filter(g=>new RegExp('^'+l.sh+'(\\s|에|엔)').test(g.p));
-    if(GW.length)h+=`<div class="lzg"><details class="lz"><summary><span>이 수업에서 좋아진 점 <em>${GW.length}</em></span></summary><div class="lzb">${GW.map(g=>`<div class="gw"><div class="h">${esc(g.h)}</div>${rich(g.p)}</div>`).join('')}</div></details></div>`;
+    h+=`<h2>${esc(l.t)}</h2><p class="sub">${esc(l.d)} · ${l.cards.length}문장${l.min?' · '+l.min+'분':''}</p>`;
     const tabs=[['me','내 문장']];if(l.talk)tabs.push(['talk','전체 대화']);if(l.ap)tabs.push(['ap','응용 문장']);
     const tb=tabs.find(t=>t[0]===ltab[lsel])?ltab[lsel]:'me';
     if(tabs.length>1)h+=`<div class="seg">${tabs.map(t=>`<button data-tb="${t[0]}" class="${t[0]===tb?'on':''}">${t[1]}</button>`).join('')}</div>`;
@@ -637,11 +632,15 @@ function vGrowth(){const last=LS[LS.length-1],pv=LS[LS.length-2],t=DAY();
   const memo=Object.values(st.c).filter(isM).length,days=Object.keys(st.log).length;
   let h=`<div class="card"><div class="sm mu">10단어당 교정 (낮을수록 정확)</div><div style="font-size:26px;font-weight:700">${last.stat.e10.toFixed(2)} <span class="sm ${last.stat.e10<=pv.stat.e10?'up':'dn'}">${dl(last.stat.e10-pv.stat.e10)} 지난 수업 대비</span></div>${chart(190)}</div>
   <div class="mets"><div class="met"><div class="l">오늘 연습</div><div class="v">${st.log[t]||0}</div></div><div class="met"><div class="l">외운 문장</div><div class="v">${memo}</div></div><div class="met"><div class="l">연습한 날</div><div class="v">${days}</div></div></div>
-`+volH()+revH()+fixH()+shiftH()+donutH();
+`+volH()+okH()+goodH()+revH()+fixH()+shiftH()+donutH();
   app.innerHTML=h}
 const md=l=>+l.id.slice(0,2)+'/'+ +l.id.slice(2,4);
 function errShare(ids){const S=new Set(ids),c={};let n=0;D.cards.forEach(x=>{if(!S.has(x.l)||x.sm||isAsr(x))return;ERRT(x).forEach(t=>{c[t]=(c[t]||0)+1;n++})});const o={};for(const t in c)o[t]=c[t]*100/n;return o}
 const wcnt=t=>(String(t).match(/[A-Za-z0-9']+/g)||[]).length;
+function okH(){const V=LS.map(l=>Math.round(l.cards.filter(isOk).length/Math.max(1,l.cards.length)*100)),mx=Math.max(...V,1),bi=V.indexOf(mx);let pm=0;const W=LS.filter(l=>l.stat.share),w=W[W.length-1];
+  return `<h3>맞게 말한 문장</h3><div class="card"><div class="vb" style="--n:${LS.length}">${LS.map((l,i)=>{const mo=l.mo!==pm?(pm=l.mo,pm+'월'):'',v=V[i];return `<div class="vc" title="${esc(l.d)} ${v}%"><span>${i===bi||i===V.length-1?v+'%':''}</span><div class="vt"><i class="${l.tc||'uk'}" style="height:${(v/mx*100).toFixed(1)}%"></i></div><em>${mo}</em></div>`}).join('')}</div>${w?`<div class="sm mu" style="margin-top:16px">내 말 비중</div><div style="font-size:20px;font-weight:700">${w.stat.share}% <span class="sm mu" style="font-weight:400">${esc(w.d)}</span></div>`:''}</div>`}
+function goodH(){const G={};D.grow.forEach(g=>{const L=(g.p.match(/\b\d{1,2}\/\d{1,2}(?!\d)/g)||[]).map(x=>{const[a,b]=x.split('/');return a*100+ +b});const k=Math.max(0,...L);(G[k]=G[k]||[]).push(g)});
+  return `<h3>좋아진 점</h3><div class="lzg">${Object.keys(G).sort((a,b)=>b-a).map(k=>`<details class="lz"><summary><span>${Math.floor(k/100)}월 ${k%100}일 <em>${G[k].length}</em></span></summary><div class="lzb">${G[k].map(g=>`<div class="gw"><div class="h">${esc(g.h)}</div>${rich(g.p)}</div>`).join('')}</div></details>`).join('')}</div>`}
 function volH(){const V=LS.map(l=>{const a=l.cards.map(c=>wcnt(c.o)),s=a.reduce((x,y)=>x+y,0);return{l,s,m:s/Math.max(1,a.length)}});
   const bars=(k,f)=>{const mx=Math.max(...V.map(v=>v[k])),bi=V.findIndex(v=>v[k]===mx);let pm=0;
     return `<div class="vb" style="--n:${V.length}">${V.map((v,i)=>{const mo=v.l.mo!==pm?(pm=v.l.mo,pm+'월'):'';return `<div class="vc" title="${esc(v.l.d)} ${f(v[k])}"><span>${i===bi||i===V.length-1?f(v[k]):''}</span><div class="vt"><i class="${v.l.tc||'uk'}" style="height:${(v[k]/mx*100).toFixed(1)}%"></i></div><em>${mo}</em></div>`}).join('')}</div>`};
