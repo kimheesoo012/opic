@@ -202,10 +202,15 @@ let VO=null;const vScore=v=>{const n=v.name||'',l=(v.lang||'').replace('_','-');
   return s};
 const pickV=()=>{try{const vs=speechSynthesis.getVoices();if(!vs.length)return;VO=vs.slice().sort((a,b)=>vScore(b)-vScore(a))[0];if(vScore(VO)<0)VO=null}catch(e){}};
 try{pickV();speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){}
-let AU=new Set(),AEL=null;const AUB=/github\.io$/.test(location.hostname)?'au/':'https://kimheesoo012.github.io/opic/en-notes/au/';
+let AU=new Map(),AEL=null;const AUB='au/';
 const auK=t=>{t=String(t).replace(/\s+/g,' ').trim();let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)+t.length.toString(36)};
 const ttsS=t=>{try{if(!VO)pickV();const u=new SpeechSynthesisUtterance(t);if(VO){u.voice=VO;u.lang=VO.lang}else u.lang='en-US';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
-const speak=t=>{const k=auK(t);if(AU.has(k)){try{speechSynthesis.cancel()}catch(e){}try{if(AEL){AEL.pause()}AEL=new Audio(AUB+k+'.mp3');AEL.onerror=()=>ttsS(t);const pr=AEL.play();if(pr&&pr.catch)pr.catch(er=>{if(er&&er.name!=='NotAllowedError')ttsS(t)})}catch(e){ttsS(t)}return}ttsS(t)};
+const AUG=/github\.io$/.test(location.hostname),AUP={},AUC={};
+const auPack=n=>AUP[n]||(AUP[n]=fetch('au/p/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete AUP[n];throw e}));
+const auPre=t=>{try{const n=AU.get(auK(t));if(n&&!AUG)auPack(n).catch(()=>{})}catch(e){}};
+const auPlay=(src,t)=>{try{speechSynthesis.cancel()}catch(e){}try{if(AEL)AEL.pause();AEL=new Audio(src);AEL.onerror=()=>ttsS(t);const pr=AEL.play();if(pr&&pr.catch)pr.catch(()=>ttsS(t))}catch(e){ttsS(t)}};
+const speak=t=>{const k=auK(t),n=AU.get(k);if(!n)return ttsS(t);if(AUG)return auPlay(AUB+k+'.mp3',t);
+  if(AUC[k])return auPlay(AUC[k],t);auPack(n).then(m=>{if(!m[k])return ttsS(t);const b=atob(m[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);AUC[k]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}));auPlay(AUC[k],t)}).catch(()=>ttsS(t))};
 const sayB=t=>`<button class="say" data-say="${esc(t)}">듣기</button>`;
 
 /* ---------- 기록 (이 기기 + Claude 계정) ---------- */
@@ -241,7 +246,7 @@ let D=null,LS=[],LI={},CI={},W=[],WI={},AP={},TX=[];
 const WD=['일','월','화','수','목','금','토'];
 const TAGOF={art:0,prep:1,tense:3,form:4,comp:5,agree:6,order:8};
 const SH=['관사','전치사','복수형','시제','be동사','비교급','수일치','감정 -ed/-ing','질문 어순',"I don't think"],SHM={word:'단어 선택',habit:'말버릇',cond:'가정법',ans:'질문 의도'};
-function prep(d){D=d;LS=d.lessons;AU=new Set(d.au||[]);
+function prep(d){D=d;LS=d.lessons;AU=new Map();Object.entries(d.au||{}).forEach(([n,ks])=>ks.forEach(k=>AU.set(k,n)));
   LS.forEach((l,i)=>{l.i=i;l.cards=[];LI[l.id]=l;const m=l.d.match(/(\d+)월 (\d+)일/);l.mo=+m[1];l.da=+m[2];l.dt=new Date(2026,l.mo-1,l.da);l.min=(l.m.match(/(\d+)분/)||[])[1];l.sh=l.mo+'/'+l.da});
   d.cards.forEach(c=>{CI[c.id]=c;if(LI[c.l])LI[c.l].cards.push(c)});
   W=d.gram.map((g,i)=>({key:'g'+i,i,h:g.h,s:SH[i]||g.h,n:g.n,g,subs:[],aps:[],tag:null}));
