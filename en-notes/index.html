@@ -140,7 +140,15 @@ svg.ch{width:100%;height:auto;display:block;color:var(--mu)}
 const $=id=>document.getElementById(id), app=$('app');
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const rich=s=>esc(s).replace(/&lt;(\/?)(b|i|s|del|ins)( class=&quot;e&quot;)?&gt;/g,(m,a,t,c)=>'<'+a+t+(c?' class="e"':'')+'>');
-const speak=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+let VO=null;const vScore=v=>{const n=v.name||'',l=(v.lang||'').replace('_','-');if(!/^en/i.test(l))return -1e3;let s=0;
+  if(/^en-US/i.test(l))s+=20;else if(/^en-(GB|AU|CA|IE)/i.test(l))s+=8;
+  if(/Premium/i.test(n))s+=120;if(/Enhanced/i.test(n))s+=90;if(/Natural|Neural|Online/i.test(n))s+=100;if(/^Google/i.test(n))s+=70;if(/Siri/i.test(n))s+=60;
+  if(/\b(Ava|Zoe|Samantha|Allison|Evan|Nathan|Susan|Tom|Joelle|Noelle|Jenny|Aria|Guy|Serena|Daniel|Karen|Moira|Tessa)\b/.test(n))s+=40;
+  if(/\b(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Grandma|Grandpa|Rocko|Shelley|Eddy|Flo|Reed|Sandy)\b/.test(n))s-=200;
+  return s};
+const pickV=()=>{try{const vs=speechSynthesis.getVoices();if(!vs.length)return;VO=vs.slice().sort((a,b)=>vScore(b)-vScore(a))[0];if(vScore(VO)<0)VO=null}catch(e){}};
+try{pickV();speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){}
+const speak=t=>{try{if(!VO)pickV();const u=new SpeechSynthesisUtterance(t);if(VO){u.voice=VO;u.lang=VO.lang}else u.lang='en-US';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
 const sayB=t=>`<button class="say" data-say="${esc(t)}">듣기</button>`;
 
 /* ---------- 기록 (이 기기 + Claude 계정) ---------- */
@@ -276,6 +284,9 @@ let P={mode:'today',les:'all',i:0,shown:false};
 function deckIds(){const t=DAY();if(P._ids)return P._ids;
   if(P.mode==='today')return plan().ids;
   let c=pool();if(P.les!=='all')c=c.filter(x=>x.l===P.les);
+  const mem=x=>st.c[x.id]&&st.c[x.id].b>0;
+  if(P.mode==='all')c=c.filter(x=>!mem(x));
+  if(P.mode==='done')c=c.filter(mem);
   if(P.mode==='again')c=c.filter(x=>st.c[x.id]&&st.c[x.id].b===0);
   if(P.mode==='weak')return pickAp(focusKey(),8);
   return c.map(x=>x.id)}
@@ -290,11 +301,12 @@ function vPractice(){
   if(P.mode==='today'&&!P._ids&&!P._sk){P._sk=1;const u=und(0);if(u>=0)P.i=u}
   const opts=['<option value="all">전체 수업</option>'].concat(LS.slice().reverse().map(l=>`<option value="${esc(l.id)}"${l.id===P.les?' selected':''}>${esc(l.d)} · ${esc(l.t)}</option>`)).join('');
   const fw=WI[focusKey()];
-  let h=`<div class="chips">${P._ids?`<button class="on">같은 실수 ${P._ids.length}</button>`:''}${[['today',`오늘의 복습 ${p.done.length}/${p.ids.length}`],['all','전체 문장'],['again','다시 볼 문장'],['weak',`${fw.s} 응용`]].map(m=>`<button data-m="${m[0]}" class="${!P._ids&&P.mode===m[0]?'on':''}">${esc(m[1])}</button>`).join('')}</div>`;
-  if(!P._ids&&(P.mode==='all'||P.mode==='again'))h+=`<select id="les" aria-label="수업 고르기" style="width:100%;margin-bottom:6px">${opts}</select>`;
-  const known=ids.filter(id=>st.c[id]&&st.c[id].b>0).length;
-  h+=`<div class="bar" style="margin:8px 0 4px"><i style="width:${ids.length?Math.round(known/ids.length*100):0}%"></i></div>`;
-  if(!ids.length){app.innerHTML=h+`<p class="empty">${P.mode==='again'?'다시 볼 문장이 없어요.':'문장이 없어요.'}</p>`;hookP();return}
+  let h=`<div class="chips">${P._ids?`<button class="on">같은 실수 ${P._ids.length}</button>`:''}${[['today',`오늘의 복습 ${p.done.length}/${p.ids.length}`],['all','전체 문장'],['again','다시 볼 문장'],['done',`암기 완료 ${pool().filter(x=>st.c[x.id]&&st.c[x.id].b>0).length}`],['weak',`${fw.s} 응용`]].map(m=>`<button data-m="${m[0]}" class="${!P._ids&&P.mode===m[0]?'on':''}">${esc(m[1])}</button>`).join('')}</div>`;
+  if(!P._ids&&(P.mode==='all'||P.mode==='again'||P.mode==='done'))h+=`<select id="les" aria-label="수업 고르기" style="width:100%;margin-bottom:6px">${opts}</select>`;
+  let known=ids.filter(id=>st.c[id]&&st.c[id].b>0).length,tot=ids.length;
+  if(!P._ids&&(P.mode==='all'||P.mode==='done')){const pl=pool().filter(x=>P.les==='all'||x.l===P.les);tot=pl.length;known=pl.filter(x=>st.c[x.id]&&st.c[x.id].b>0).length}
+  h+=`<div class="bar" style="margin:8px 0 4px"><i style="width:${tot?Math.round(known/tot*100):0}%"></i></div>`;
+  if(!ids.length){app.innerHTML=h+`<p class="empty">${P.mode==='again'?'다시 볼 문장이 없어요.':P.mode==='done'?'아직 없어요.':'문장이 없어요.'}</p>`;hookP();return}
   const id=ids[P.i],c=CI[id],a=AP[id];
   h+=`<div class="card stud"><div class="sm mu">${c?esc(lname(c.l))+' · '+esc(c.c):esc(a.ctx)}</div><div class="q">${esc(c?c.nk:a.ko)}</div>`;
   if(!P.shown)h+=wrUI();
@@ -305,7 +317,7 @@ function vPractice(){
   if(P.mode==='today'&&p.done.length>=p.ids.length)h=`<div class="card" style="background:var(--goodbg);border-color:transparent"><b style="color:var(--good)">오늘의 복습을 다 했어요.</b> <span class="sm">${p.ids.length}문장</span></div>`+h;
   app.innerHTML=h;hookP();hookW();
   if($('show'))$('show').onclick=()=>{P.shown=true;render();speak(c?c.n:a.en)};
-  const nx=ok=>{mark(id,ok);P.shown=false;P.tx='';if(P.mode==='today'&&!P._ids){const u=und(P.i+1);P.i=u>=0?u:P.i+1}else if(!(P.mode==='again'&&ok))P.i++;render()};
+  const nx=ok=>{mark(id,ok);P.shown=false;P.tx='';if(P.mode==='today'&&!P._ids){const u=und(P.i+1);P.i=u>=0?u:P.i+1}else if(!P._ids&&((P.mode==='again'&&ok)||(P.mode==='all'&&ok)||(P.mode==='done'&&!ok))){}else P.i++;render()};
   if($('re'))$('re').onclick=()=>nx(false);if($('ok'))$('ok').onclick=()=>nx(true);
   $('prev').onclick=()=>{P.i=(P.i-1+ids.length)%ids.length;P.shown=false;P.tx='';render()};
   $('next').onclick=()=>{P.i=(P.i+1)%ids.length;P.shown=false;P.tx='';render()}}
