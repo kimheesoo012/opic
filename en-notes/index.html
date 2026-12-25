@@ -328,7 +328,7 @@ function prep(d){D=d;LS=d.lessons;AU=new Map();Object.entries(d.au||{}).forEach(
   for(const k in TAGOF)if(W[TAGOF[k]])W[TAGOF[k]].tag=k;
   d.mist.forEach(m=>{const L=m.link||[];if(L.length)W[L[0]].subs.push(...(m.subs||[]));else W.push({key:'m'+m.k,h:m.h,s:SHM[m.k]||m.h,n:'',m,subs:m.subs||[],aps:[],tag:m.k,extra:1})});
   const R5=new Set(LS.slice(-5).map(l=>l.id));W.forEach(w=>{WI[w.key]=w;if(w.m)w.g=w.m.pg;w.ids=(w.g.ids||[]).slice().reverse();w.r5=w.ids.filter(i=>R5.has(CI[i].l)).length;w.nl=new Set(w.ids.map(i=>CI[i].l)).size});WR=W.slice().sort((a,b)=>b.r5-a.r5||b.ids.length-a.ids.length);
-  LS.forEach(l=>{(l.ap||[]).forEach(a=>{const w=a.g!=null?W[a.g]:WI['mword'];if(w)w.aps.push(Object.assign({l:l.id},a))});(l.tx||[]).forEach((t,j)=>TX.push({l:l.id,j,t}))});
+  LS.forEach(l=>{(l.ap||[]).forEach(a=>{const w=a.g!=null?(W[a.g]||WI[a.g]):WI['mword'];if(w)w.aps.push(Object.assign({l:l.id},a))});(l.tx||[]).forEach((t,j)=>TX.push({l:l.id,j,t}))});
   W.forEach(w=>appl(w).forEach(x=>AP[x.id]=x));
   $('sum').textContent=`${LS[0].d}부터 ${LS[LS.length-1].d}까지 ${LS.length}개 수업 · ${d.cards.length}문장`;}
 function appl(w){const out=[];
@@ -579,7 +579,7 @@ function vLessons(){
         return `<div class="tk m"><details class="bb mx"><summary>${fin}</summary>${mxH(cs)}</details></div>`}).join('');
       if(l.tx)h+=`<p class="sm mu" style="text-align:center;margin-top:16px">이 수업 선생님 표현 ${l.tx.length}개는 <a href="#phr" style="color:var(--ac);font-weight:700">외울 표현</a>에 내 예문과 함께 있어요.</p>`}
     if(tb==='ap'){h+=`<div class="row" style="margin:4px 0"><button class="btn pri grow" id="apgo">응용 문장으로 연습</button><button class="btn" id="hen">${hideEn?'영어 보기':'영어 가리기'}</button></div>`;
-      h+=l.ap.map(a=>`<div class="card"><div style="font-weight:700">${esc(a.r)}</div><div class="sm mu" style="margin:2px 0 6px">${esc(a.why)}${a.g!=null?` · <a href="#weak/g${a.g}" style="color:var(--ac);font-weight:700">문제별 ${a.g+1}번 보기</a>`:''}</div>${a.s.map(p=>apRow(p)).join('')}</div>`).join('')}
+      h+=l.ap.map(a=>`<div class="card"><div style="font-weight:700">${esc(a.r)}</div><div class="sm mu" style="margin:2px 0 6px">${esc(a.why)}${(w=>` · <a href="#weak/${w.key}" style="color:var(--ac);font-weight:700">문제별 · ${esc(w.s)}</a>`)(a.g!=null?(W[a.g]||WI[a.g]):WI['mword'])}</div>${a.s.map(p=>apRow(p)).join('')}</div>`).join('')}
   }
   app.innerHTML=h;if(qq)hlMark(app,qq);
   $('q').addEventListener('compositionend',e=>{q=e.target.value;const p=e.target.selectionStart;render();const n=$('q');n.focus();try{n.setSelectionRange(p,p)}catch(_){}});
