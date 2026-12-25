@@ -223,12 +223,16 @@ details.wy{margin:8px 0}details.wy>summary{list-style:none;cursor:pointer;displa
 details.wy{margin:8px 0}details.wy>summary{position:relative;display:block;width:18px;height:18px;min-height:0;padding:0;border:1.5px solid var(--ac);border-radius:5px;background:var(--card)}
 details.wy>summary::after,details.wy[open]>summary::after{content:"";position:absolute;inset:-8px -13px}
 details.wy[open]>summary{background:var(--ac)}
+.ivq{font-size:16px;line-height:1.45;color:var(--mu);padding:2px 0 10px}
+.ivs{padding:10px 0;border-top:1px solid var(--ln)}.ivs .k{font-size:15px;color:var(--mu)}.ivs .t{font-size:18px;font-weight:700;line-height:1.4;margin:3px 0 4px}.ivs .say{margin-left:0}
+.ivg .ivs{border:0;padding:2px 0 12px}.ivg+.ivg{border-top:1px solid var(--ln)}
+.dr{text-align:center;padding:36px 18px}.dn{font-size:56px;font-weight:700;line-height:1.1;margin:0 0 18px;font-variant-numeric:tabular-nums;color:var(--ac)}.dr>.pri{min-width:160px}
 </style>
 </head>
 <body>
 <header><div class="in"><h1>영어 회화 교정 노트</h1><p id="sum">불러오는 중…</p>
 <nav id="nav" aria-label="메뉴">
-<a href="#practice" data-t="practice">말하기 연습</a><a href="#lessons" data-t="lessons">수업별</a><a href="#weak" data-t="weak">문제별</a><a href="#pron" data-t="pron">발음</a><a href="#phr" data-t="phr">외울 표현</a><a href="#growth" data-t="growth">성장 기록</a>
+<a href="#practice" data-t="practice">말하기 연습</a><a href="#iv" data-t="iv">면접</a><a href="#lessons" data-t="lessons">수업별</a><a href="#weak" data-t="weak">문제별</a><a href="#pron" data-t="pron">발음</a><a href="#phr" data-t="phr">외울 표현</a><a href="#growth" data-t="growth">성장 기록</a>
 </nav></div></header>
 <main id="app"><p class="empty" id="load">불러오는 중…</p></main>
 <script>
@@ -680,9 +684,9 @@ function vPron(){const L=D.pron||[];const by={};L.forEach(x=>(by[x.l]=by[x.l]||[
   let h='';LS.slice().reverse().forEach(l=>{const a=by[l.id];if(!a)return;
     h+=`<h3>${esc(l.d)}</h3><div class="card">${a.map(x=>{const c=CI[x.id];return `<div class="pr"><div class="w"><span class="hd">${esc(x.h)}</span><span class="ar2">→</span><b>${esc(x.s)}</b>${sayB(x.s)}${starS(x.s,x.h)}</div>${x.x?`<div class="sm mu">${esc(x.x)}</div>`:''}${c?`<div class="sm mu">${esc(c.f)}</div>`:''}</div>`}).join('')}</div>`});
   app.innerHTML=h||'<p class="empty">없어요.</p>'}
-function render(keep){if(!D)return;const y=scrollY;
+function render(keep){if(!D)return;if(R.v!=='iv')dStop();const y=scrollY;
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===(R.v==='same'?(sameBack.slice(1).split('/')[0]||'lessons'):R.v)));
-  if(R.v==='same')vSame(R.a);else if(R.v==='lessons')vLessons();else if(R.v==='weak')vWeak(R.a);else if(R.v==='phr')vPhr();else if(R.v==='pron')vPron();else if(R.v==='growth')vGrowth();else vPracticeOr();
+  if(R.v==='same')vSame(R.a);else if(R.v==='lessons')vLessons();else if(R.v==='weak')vWeak(R.a);else if(R.v==='phr')vPhr();else if(R.v==='pron')vPron();else if(R.v==='growth')vGrowth();else if(R.v==='iv')vIv();else vPracticeOr();
   if(keep)scrollTo(0,y)}
 function vPracticeOr(){if(custom){const ids=custom;P._c=ids}else P._c=null;vPracticeCustom()}
 function vPracticeCustom(){if(!P._c)return vPractice();
@@ -697,6 +701,42 @@ function vPracticeCustom(){if(!P._c)return vPractice();
   $('end').onclick=()=>{custom=null;P={mode:'today',les:'all',i:0,shown:false};render()};
   if($('show'))$('show').onclick=()=>{if($('tx'))P.tx=$('tx').value;addTry(a.id);P.shown=true;render();speak(a.en)};
   const nx=r=>{mark(a.id,r);P.shown=false;P.qs=false;P.qv=false;P.tx='';P.i++;render()};app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>nx(b.dataset.r))}
+/* ---------- 면접 ---------- */
+let itab='q',ivLong=0,ivHide=0,ivOpen={},DR=null,drT=null;
+const dStop=()=>{if(drT){clearInterval(drT);drT=null}if(DR&&DR.on!=='ans'){DR=null;stopSay()}};
+const ivL=(q,long)=>q[0]==='intro'&&!long?q[5].filter(x=>x[2]):q[5];
+const ivTx=(q,long)=>ivL(q,long).map(x=>x[0]).join(' ');
+const ivS=(e,k)=>`<div class="ivs${ivHide?' hid':''}"><div class="k">${esc(k)}</div><div class="t">${esc(e)}</div>${sayB(e)}${starS(e,k)}</div>`;
+const ivA=(q,long)=>ivL(q,long).map(x=>ivS(x[0],x[1])).join('');
+function vIv(){const V=D.ivq;if(itab!=='d')dStop();
+  let h=`<div class="seg">${[['q','답변'],['s','막혔을 때'],['d','돌발 연습']].map(t=>`<button data-it="${t[0]}" class="${itab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`;
+  const hb=`<div class="row" style="justify-content:flex-end"><button class="btn" id="ivh">${ivHide?'영어 보기':'영어 가리기'}</button></div>`;
+  if(itab==='q')h+=hb+`<div class="lzg">${V.q.map(q=>`<details class="lz" data-iq="${q[0]}"${ivOpen[q[0]]?' open':''}><summary><span>${esc(q[1])}${q[4]?' <span class="tag">미정</span>':''}</span></summary><div class="lzb"><div class="ivq">${esc(q[3])}${sayB(q[3])}</div>${q[0]==='intro'?`<div class="seg">${['30초','1분'].map((t,i)=>`<button data-il="${i}" class="${ivLong===i?'on':''}">${t}</button>`).join('')}</div>`:''}${ivA(q,ivLong)}<div class="row" style="margin-top:12px"><button class="btn grow" data-say="${esc(ivTx(q,ivLong))}">전체 듣기</button></div></div></details>`).join('')}</div>`;
+  if(itab==='s')h+=hb+`<div class="card">${V.s.map(x=>`<div class="ivg"><div class="lab">${esc(x[0])}</div>${ivS(x[1],x[2])}</div>`).join('')}</div>`;
+  if(itab==='d'){const q=DR&&V.q.find(x=>x[0]===DR.id);
+    if(!q)h+=`<div class="card dr"><button class="btn pri" id="dgo">시작</button></div>`;
+    else if(DR.on!=='ans')h+=`<div class="card dr"><div class="dn" id="dn">${DR.left}</div><div class="bar"><i id="db" style="width:${DR.left/30*100}%"></i></div><div class="btns"><button class="btn" id="drp">다시 듣기</button><button class="btn pri" id="dok">답 보기</button></div></div>`;
+    else h+=`<div class="card"><div class="ivq">${esc(DR.say)}${sayB(DR.say)}</div>${ivA(q,0)}<div class="btns"><button class="btn" data-say="${esc(ivTx(q,0))}">전체 듣기</button><button class="btn pri" id="dgo">다음</button></div></div>`}
+  app.innerHTML=h;
+  app.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{itab=b.dataset.it;stopSay();render()});
+  app.querySelectorAll('[data-il]').forEach(b=>b.onclick=()=>{ivLong=+b.dataset.il;stopSay();render(1)});
+  app.querySelectorAll('[data-iq]').forEach(e=>e.ontoggle=()=>{ivOpen[e.dataset.iq]=e.open});
+  app.querySelectorAll('.ivs').forEach(e=>e.onclick=ev=>{if(e.classList.contains('hid')&&!ev.target.closest('button'))e.classList.remove('hid')});
+  if($('ivh'))$('ivh').onclick=()=>{ivHide=ivHide?0:1;render(1)};
+  if($('dgo'))$('dgo').onclick=dNext;
+  if($('drp'))$('drp').onclick=()=>speak(DR.say);
+  if($('dok'))$('dok').onclick=dAns}
+let drQ=[],drLast=null;
+function dNext(){const V=D.ivq;if(!drQ.length){drQ=V.q.map(q=>q[0]);for(let i=drQ.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[drQ[i],drQ[j]]=[drQ[j],drQ[i]]}if(drQ[drQ.length-1]===drLast)drQ.unshift(drQ.pop())}
+  const id=drLast=drQ.pop(),q=V.q.find(x=>x[0]===id),say=q[2+(Math.random()<.5?0:1)];
+  if(drT)clearInterval(drT);DR={id,say,on:'say',left:30};stopSay();render();speak(say);
+  let w=0,go=0;drT=setInterval(()=>{if(!DR||DR.on==='ans')return;
+    if(!go){w++;if(isPlaying()){DR.pl=1;return}if(DR.pl||w>16)go=1;else return;DR.t0=Date.now()}
+    DR.left=Math.max(0,30-Math.floor((Date.now()-DR.t0)/1000));if($('dn')){$('dn').textContent=DR.left;$('db').style.width=DR.left/30*100+'%'}
+    if(!DR.left)dAns()},500);
+  auPre(ivTx(q,0))}
+function dAns(){if(drT){clearInterval(drT);drT=null}DR.on='ans';stopSay();render()}
+
 function route(){const h=decodeURIComponent(location.hash.slice(1)).split('/');R={v:h[0]||'practice',a:h[1]||null};if(R.v!=='practice')custom=null;render();scrollTo(0,0)}
 addEventListener('hashchange',route);
 app.addEventListener('click',e=>{const sm=e.target.closest('[data-same]');if(sm){e.preventDefault();sameBack=location.hash||'#practice';sameN=30;location.hash='#same/'+encodeURIComponent(sm.dataset.same);return}
@@ -704,6 +744,7 @@ app.addEventListener('click',e=>{const sm=e.target.closest('[data-same]');if(sm)
   const s=e.target.closest('[data-star]');if(s){e.preventDefault();const k=s.dataset.star,on=!starOn(k);st.star[k]={on,en:s.dataset.en,ko:s.dataset.ko,t:Date.now()};const sc0=CI[s.dataset.src];if(sc0)st.star[k].src=[sc0.n,sc0.nk];save();s.classList.toggle('on',on);s.textContent=on?'★':'☆'}});
 const nw=t=>String(t||'').replace(/\s+/g,' ').trim(),nk0=t=>nw(t).toLowerCase().replace(/[.,!?]+$/,'');
 let PRS=null;const pairs=()=>{if(PRS)return PRS;PRS=[];const a=(e,k,w)=>{if(e&&k)PRS.push([nw(e),w?String(k).replace(/^「([^」]*)」[\s\S]*$/,'$1'):String(k)])};
+  if(D.ivq){D.ivq.q.forEach(q=>q[5].forEach(x=>a(x[0],x[1])));D.ivq.s.forEach(x=>a(x[1],x[2]))}
   D.cards.forEach(c=>{(c.nx||[]).forEach(x=>{a(x[0],x[1],1);if(x[2])a(x[2][0],x[2][1])});a(c.n,c.nk);if(c.iv)a(c.iv[0],c.iv[1]);if(c.qa)a(c.qa[0],c.qa[1]);[...(c.k||[]),...(c.v||[])].forEach(x=>a(x[0],x[1]))});
   Object.entries(D.qx||{}).forEach(([q,v])=>{(v[1]||[]).forEach(x=>a(x[0],x[1],1));a(q,v[0])});
   LS.forEach(l=>{(l.talk||[]).forEach(t=>{const x=t[3]||{};if(t[0]!=='t')return;(x.x||[]).forEach(p=>a(p[0],p[1],1));a(x.e||t[1],x.k)});(l.tx||[]).forEach(t=>a(t[0],t[1]))});
