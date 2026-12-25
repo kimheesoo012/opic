@@ -459,13 +459,14 @@ function sc(c,showLes){
 
 /* ---------- 말하기 연습 ---------- */
 let P={mode:'today',les:'all',i:0,shown:false};
+const isA=x=>{const o=st.c[x.id];return !!o&&!isM(o)&&(!o.b||o.d<=DAY())};
 function deckIds(){const t=DAY();if(P._ids)return P._ids;
   if(P.mode==='today')return plan().ids;
   let c=pool();if(P.les!=='all')c=c.filter(x=>x.l===P.les);
   const mem=x=>isM(st.c[x.id]);
-  if(P.mode==='all'){const ag=x=>st.c[x.id]&&!st.c[x.id].b&&st.c[x.id].d>t;c=c.filter(x=>!mem(x)&&(!st.c[x.id]||!st.c[x.id].b||st.c[x.id].d<=t));c=[...c.filter(x=>!ag(x)),...c.filter(ag)]}
+  if(P.mode==='all')c=c.filter(x=>!st.c[x.id]);
   if(P.mode==='done')c=c.filter(mem);
-  if(P.mode==='again')c=c.filter(x=>st.c[x.id]&&st.c[x.id].b===0&&!isM(st.c[x.id]));
+  if(P.mode==='again')c=c.filter(isA);
   if(P.mode==='weak')return pickAp(focusKey(),8);
   return c.map(x=>x.id)}
 const wrUI=()=>`${P.wr?`<textarea id="tx" rows="3" aria-label="써 보기">${esc(P.tx||'')}</textarea>`:''}<div class="btns" style="margin-top:0"><button class="btn pri" id="show">영어 보기</button><button class="btn ic${P.wr?' on':''}" id="wr" aria-label="써 보기">✎</button></div>`;
@@ -492,10 +493,10 @@ function vPractice(){
   if(P.mode==='today'&&!P._ids&&!P._sk){P._sk=1;const u=und(0);if(u>=0)P.i=u}
   const opts=['<option value="all">전체 수업</option>'].concat(LS.slice().reverse().map(l=>`<option value="${esc(l.id)}"${l.id===P.les?' selected':''}>${esc(l.d)} · ${esc(l.t)}</option>`)).join('');
   const fw=WI[focusKey()];
-  let h=`<div class="chips">${P._ids?`<button class="on">같은 실수 ${P._ids.length}</button>`:''}${[['today',`오늘의 복습 ${p.done.length}/${p.ids.length}`],['all','전체 문장'],['again','다시 볼 문장'],['done',`암기 완료 ${pool().filter(x=>isM(st.c[x.id])).length}`],['weak',`${fw.s} 응용`]].map(m=>`<button data-m="${m[0]}" class="${!P._ids&&P.mode===m[0]?'on':''}">${esc(m[1])}</button>`).join('')}</div>`;
+  let h=`<div class="chips">${P._ids?`<button class="on">같은 실수 ${P._ids.length}</button>`:''}${[['today',`오늘의 복습 ${p.done.length}/${p.ids.length}`],['all',`전체 문장 ${pool().filter(x=>!st.c[x.id]).length}`],['again',`다시 볼 문장 ${pool().filter(isA).length}`],['done',`암기 완료 ${pool().filter(x=>isM(st.c[x.id])).length}`],['weak',`${fw.s} 응용`]].map(m=>`<button data-m="${m[0]}" class="${!P._ids&&P.mode===m[0]?'on':''}">${esc(m[1])}</button>`).join('')}</div>`;
   if(!P._ids&&(P.mode==='all'||P.mode==='again'||P.mode==='done'))h+=`<select id="les" aria-label="수업 고르기" style="width:100%;margin-bottom:6px">${opts}</select>`;
   h+=seekH(ids);
-  if(!ids.length){app.innerHTML=h+`<p class="empty">${P.mode==='again'?'다시 볼 문장이 없어요.':P.mode==='done'?'아직 없어요.':'문장이 없어요.'}</p>`;hookP();return}
+  if(!ids.length){app.innerHTML=h+`<p class="empty">${P.mode==='again'?'다시 볼 문장이 없어요.':P.mode==='done'?'아직 없어요.':'다 봤어요.'}</p>`;hookP();return}
   if(P.mode==='today'&&!P._ids&&p.done.length>=p.ids.length){app.innerHTML=h+`<div class="card" style="background:var(--goodbg);border-color:transparent"><b style="color:var(--good)">오늘의 복습을 다 했어요.</b> <span class="sm">${p.ids.length}문장</span><div class="btns"><button class="btn" id="more">6문장 더</button></div></div>`;hookP();
     $('more').onclick=()=>{const add=pickSpeak(6,p.ids);if(!add.length)return;p.ids.push(...add);save();P.i=p.ids.length-add.length;P.shown=false;P.qs=false;P.qv=false;P.tx='';render()};return}
   const id=ids[P.i],c=CI[id],a=AP[id];
