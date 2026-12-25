@@ -6,7 +6,7 @@
 |---|---|
 | `pdf/ja-tenarai-30days.pdf` | 전체 교재 |
 | `pdf/ja-tenarai-templates.pdf` | 반복해서 쓰는 빈 양식 13종 |
-| `data/days*.txt`, `data/long.txt`, `data/kana.txt` | 원고(사람이 고치는 파일) |
+| `data/days*.txt`, `data/long.txt`, `related.txt`, `data/kana.txt` | 원고(사람이 고치는 파일) |
 | `data/export/` | 같은 내용을 CSV·JSON으로 내보낸 것 |
 | `build/` | 조판·검사 코드 |
 

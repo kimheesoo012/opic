@@ -44,6 +44,20 @@ def pitch(rd,a):
     for i,m in enumerate(mora,1):
         hi=(i==1 and n==1) or (i>1 and (n==0 or i<=n)); o+=f'<i{" class=d" if i==n else ""}>{m}</i>' if hi else m
     return f'<span class="acc">{o}<small> [{a}]</small></span>'
+def align(w,rd):
+    """표기와 전체 읽기를 {한자:읽기} 표시로 바꾼다"""
+    ps=re.findall('[一-鿿々]+|[^一-鿿々]+',w); m=re.fullmatch(''.join('(.+?)' if re.match('[一-鿿々]',p) else re.escape(p) for p in ps),rd); assert m,(w,rd)
+    g=iter(m.groups()); return ''.join('{%s:%s}'%(p,next(g)) if re.match('[一-鿿々]',p) else p for p in ps)
+def related():
+    """data/related.txt → [[(표시용 표기, 단어, 읽기, 뜻, 사전에 있어야 하는가)]]"""
+    o=[]
+    for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../data/related.txt'),encoding='utf8'):
+        if l[0]=='#' or not l.strip(): continue
+        n,b=l.strip().split('|'); assert int(n)==len(o)+1,l; r=[]
+        for x in b.split(';'):
+            a,m=x.split('=',1); chk=a[0]!='*'; w,_,rd=a.lstrip('*').partition('/'); r.append((align(w,rd) if rd else w,w,rd or w,m,chk))
+        o.append(r)
+    return o
 def parse(files):
     days=[]
     for f in files:
@@ -56,4 +70,6 @@ def parse(files):
             if k in 'KVG':
                 a=v.split('|'); want={'K':9,'V':14,'G':12}[k]; assert len(a)==want,(f,ln,len(a),want,l[:60]); d[k].append(a)
             else: d[k]=v
+    rel=iter(related())
+    for d in days: d['REL']=[next(rel) for _ in d['V']]
     return days

@@ -27,4 +27,10 @@ for d in D:
         if '[' not in v[9]: print('!! 빈칸표시 없음',d['n'],v[0])
         p=re.sub('（.*','',P(v[0])); r=ruby.reading(re.sub('（.*','',v[0]))
         if not dicts.word(p,r)['ok']: print('?? 어휘 JMdict',d['n'],p,r)
+    for v,rel in zip(d['V'],d['REL']):
+        syn=P(v[7])
+        for a,w,r,m,c in rel:
+            if c and not dicts.word(w,r)['ok']: print('!! 파생어 JMdict',d['n'],P(v[0]),w,r)
+            if dicts.h(ruby.reading(a))!=dicts.h(r) and c: print('!! 파생어 후리가나',d['n'],w,r,ruby.reading(a))
+            if w in [x.split('=')[0] for x in syn.split(';')] or w==P(v[0]): print('?? 비슷한 말과 겹침',d['n'],P(v[0]),w)
 dicts.save()

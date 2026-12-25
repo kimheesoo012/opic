@@ -39,7 +39,7 @@ def freqtag(w,rd):
     r=dicts.word(w,rd); nf=[int(x[2:]) for x in r['pri'] if x.startswith('nf')]
     return f'신문 어휘 상위 {min(nf)*500:,}위 안' if nf else ''
 def pk(t): return re.sub(r'([ぁ-んァ-ヶ一-鿿々]*[一-鿿々][ぁ-んァ-ヶ一-鿿々]*)（([ぁ-ん]+)）',r'{\1:\2}',t)
-def vblock(v):
+def vblock(v,rel):
     w,rd=vhead(v); base=re.sub('（.*','',w); acc=pitch(rd,dicts.accent(base,rd)); fq=freqtag(base,rd)
     syn=''.join((lambda a:f'<div><span class="ja">{R(pk(a[0]))}</span>　{rich(a[1])}</div>' if len(a)>1 else f'<div>{rich(a[0])}</div>')(x.split('=',1)) for x in v[7].split(';'))
     co='　／　'.join(R(x) for x in v[6].split(';')); ex=v[9].replace('[','').replace(']','')
@@ -48,7 +48,8 @@ def vblock(v):
     return f'''<div class="vb"><div class="vh"><span class="w">{R(v[0])}</span><span class="k">{E(v[2])}</span><span class="p">{E(v[1])} · {E(v[5])}<br>{acc} {fq}</span></div>
 <div class="row"><b>意味</b><div class="ja">{R(v[3])}</div></div><div class="row"><b>뉘앙스</b><div>{rich(v[4])}</div></div>
 <div class="row"><b>함께 쓰는 말</b><div class="ja">{co}</div></div><div class="row"><b>비슷한 말</b><div>{syn}</div></div>
-<div class="row"><b>반대되는 말</b><div class="ja">{R(pk(v[8])) if v[8]!="-" else "—"}</div></div>
+{f'<div class="row"><b>반대되는 말</b><div class="ja">{R(pk(v[8]))}</div></div>' if v[8]!="-" else ""}
+<div class="row"><b>파생·관련</b><div>{"　".join(f'<span class="o"><span class="ja">{R(a)}</span> <span class="sub">{E(m)}</span></span>' for a,_,_,m,_ in rel)}</div></div>
 <div class="row"><b>例文</b><div><span class="ja">{R(ex)}</span><br><span class="sub">{E(v[10])}</span></div></div>{ox}
 <div class="row" style="margin-top:0"><b style="padding-top:3mm">내 문장</b><div>{lines(2)}</div></div></div>'''
 def gblock(g):
@@ -74,7 +75,7 @@ def day(d):
 <h2>読解の問い</h2><div class="ja" style="font-size:12pt;line-height:1.9">{R(q[0])}</div>{lines(2)}
 <div style="margin-top:3.5mm"><span class="tag">오늘의 한자</span>{keys}<span class="tag" style="margin-left:4mm">글씨 목표</span>{rich(d["P"])}</div>''',toc=(2,f'DAY {n:02d} {d["title"]}'))
     for i in range(3): pg(f'k{i+1}',''.join(kblock(k,n) for k in d['K'][i*2:i*2+2]))
-    for i in range(2): pg(f'v{i+1}',''.join(vblock(v) for v in d['V'][i*2:i*2+2]))
+    for i in range(2): pg(f'v{i+1}','<div class="vp">'+''.join(vblock(*x) for x in list(zip(d['V'],d['REL']))[i*2:i*2+2])+'</div>')
     pg('g',''.join(gblock(g) for g in d['G']))
     # 横書き
     if n<=6:
@@ -93,7 +94,7 @@ def day(d):
         L=wrap(T,20.4); b='<h2>① なぞり書き → ② 視写 <small>実用体 · 윗줄은 따라 쓰고, 아랫줄은 보면서 쓰기</small></h2>'+''.join(f'<div class="pair"><div class="tr">{E(x)}</div><div class="bl"></div></div>' for x in L)
         rest=228-25.4*len(L)-14
     k=int((rest-8)//9.5)
-    if k>=2: b+=f'<h2>③ 평소 노트 크기로 <small>일반 노트 줄 높이. 시간을 재며 쓰기 ______ 초</small></h2>'+lines(k)
+    if k>=2: b+=f'<h2>③ 暗写 <small>위를 가리고, 기억해서 평소 노트 크기로{"(떠오르는 데까지)" if len(T)>k*25 else ""}. ______ 초 → 본문과 맞추어 빠진 곳을 색 펜으로 고치기</small></h2>'+lines(k)
     pg('y',f'<h1>横書き<small>가로쓰기 필사 — {"획과 칸" if n<=6 else "줄의 흐름"}</small></h1>'+b)
     # 縦書き
     f='ja' if n<=12 else 'jj'; L=wrap(T,21.6 if f=='ja' else 21.6,'v' if f=='jj' else 'k'); m=14
