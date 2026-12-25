@@ -237,12 +237,20 @@ details.wy[open]>summary{background:var(--ac)}
 .syt{display:flex;align-items:center;gap:12px;margin:16px 0 10px}.syt .n{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mu);min-width:52px}.syt .n.on{color:var(--ac)}.syt .bar{flex:1}
 .syi{padding:14px 0;border-top:1px solid var(--ln)}.syi:first-child{border-top:0;padding-top:2px}.syi .nat{font-size:18px}.syi .n1 .ch s{font-weight:600}
 .btn:disabled{opacity:.45;cursor:default}
+.lzg+.lzg{margin-top:12px}.eg{padding:10px 0;border-top:1px solid var(--ln)}.eg:first-child,.wp+.eg{border-top:0}.eg .d{font-size:12.5px;color:var(--mu);margin-bottom:2px}.eg .mf,.vx .mf{font-size:15px;line-height:1.5;color:var(--mu)}.eg .fixd,.vx .fixd{margin-top:2px;line-height:1.5}.eg .m{font-size:14.5px;color:var(--mu);margin-top:1px}.wp{font-size:15px;line-height:1.65;padding:2px 0 6px}.vx .fixd ins,.stud .vp ins{color:var(--fx);background:var(--fxbg);text-decoration:none}
+.sw{font-size:16.5px;font-weight:700;line-height:1.5;display:flex;flex-wrap:wrap;gap:0 10px}.sw del{font-weight:500}.sw ins{color:var(--fx);background:var(--fxbg);border-radius:4px;padding:0 2px;text-decoration:none}
+.stud .vp.l{font-size:20px}.stud .vo{font-size:16px;line-height:1.5;color:var(--ink);background:var(--soft);border-radius:12px;padding:10px 14px;margin:0 0 18px}.lz .vr .m{font-size:15px}
+.btn.pri,.chips button.on,.wi .no{color:light-dark(#fff,#0c1a2c)}
+.zp{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0 18px}.zb{width:72px;height:72px;border-radius:50%;background:var(--ac);color:var(--card);border:0;display:grid;place-items:center;padding-left:4px}
+.zo{display:grid;gap:8px}.zo button{text-align:left;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;line-height:1.45;min-height:48px}.zo .ok{border-color:var(--fx);background:var(--fxbg);font-weight:700}.zo .no{border-color:var(--bad);background:var(--badbg)}.zo .dim{color:var(--mu)}
+.pw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:16.5px}.pw .hd,.pw .ar2{color:var(--mu)}
+.tdy{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin:0 0 12px}.tdy a{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:9px 11px 11px;color:var(--ink);display:flex;white-space:nowrap;justify-content:space-between;gap:0 6px;font-size:14px;text-decoration:none}.tdy b{font-variant-numeric:tabular-nums}.tdy i{position:absolute;left:0;bottom:0;height:4px;background:var(--ac)}.tdy .dn{color:var(--mu)}
 </style>
 </head>
 <body>
 <header><div class="in"><h1>영어 회화 교정 노트</h1><p id="sum">불러오는 중…</p>
 <nav id="nav" aria-label="메뉴">
-<a href="#practice" data-t="practice">말하기 연습</a><a href="#say" data-t="say">1분 말하기</a><a href="#voc" data-t="voc">암기</a><a href="#iv" data-t="iv">면접</a><a href="#lessons" data-t="lessons">수업별</a><a href="#weak" data-t="weak">문제별</a><a href="#pron" data-t="pron">발음</a><a href="#phr" data-t="phr">외울 표현</a><a href="#growth" data-t="growth">성장 기록</a>
+<a href="#practice" data-t="practice">말하기 연습</a><a href="#lis" data-t="lis">듣기</a><a href="#say" data-t="say">1분 말하기</a><a href="#voc" data-t="voc">암기</a><a href="#iv" data-t="iv">면접</a><a href="#lessons" data-t="lessons">수업별</a><a href="#weak" data-t="weak">문제별</a><a href="#pron" data-t="pron">발음</a><a href="#phr" data-t="phr">외울 표현</a><a href="#growth" data-t="growth">성장 기록</a>
 </nav></div></header>
 <main id="app"><p class="empty" id="load">불러오는 중…</p></main>
 <script>
@@ -259,20 +267,20 @@ let VO=null;const vScore=v=>{const n=v.name||'',l=(v.lang||'').replace('_','-');
   return s};
 const pickV=()=>{try{const vs=speechSynthesis.getVoices();if(!vs.length)return;VO=vs.slice().sort((a,b)=>vScore(b)-vScore(a))[0];if(vScore(VO)<0)VO=null}catch(e){}};
 try{pickV();speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){}
-let AU=new Map(),AEL=null;const AUB='au/';
+let AU=new Map(),AEL=null,RT=1;const AUB='au/';
 const auK=t=>{t=String(t).replace(/\s+/g,' ').trim();let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)+t.length.toString(36)};
 const ttsS=()=>{};
 const AUG=/github\.io$/.test(location.hostname),AUP={},AUC={};
 const auPack=n=>AUP[n]||(AUP[n]=fetch('au/p/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete AUP[n];throw e}));
 const auPre=t=>{try{const n=AU.get(auK(t));if(n&&!AUG)auPack(n).catch(()=>{})}catch(e){}};
-const auPlay=(src,t)=>{try{speechSynthesis.cancel()}catch(e){}try{if(AEL)AEL.pause();AEL=new Audio(src);AEL.onerror=()=>ttsS(t);const pr=AEL.play();if(pr&&pr.catch)pr.catch(()=>ttsS(t))}catch(e){ttsS(t)}};
+const auPlay=(src,t)=>{try{speechSynthesis.cancel()}catch(e){}try{if(AEL)AEL.pause();AEL=new Audio(src);AEL.defaultPlaybackRate=AEL.playbackRate=RT;AEL.onerror=()=>ttsS(t);const pr=AEL.play();if(pr&&pr.catch)pr.catch(()=>ttsS(t))}catch(e){ttsS(t)}};
 let SAYT='';const isPlaying=()=>{try{return (AEL&&!AEL.paused&&!AEL.ended)||speechSynthesis.speaking}catch(e){return false}};
 const stopSay=()=>{try{if(AEL)AEL.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
 const HG=/[\uac00-\ud7a3\u3131-\u318e]/;
 const qSay=t=>{t=String(t||'');if(!HG.test(t))return t;const s0=t.replace(/\([^)]*\)/g,m=>HG.test(m)?' ':m);
   const tk=s0.split(/\s+/).filter(Boolean).concat(['가']);let best=[],cur=[];for(const w of tk){if(HG.test(w)){if(cur.length>best.length)best=cur;cur=[]}else cur.push(w)}
   const s=best.join(' '),n=best.filter(w=>/[A-Za-z]/.test(w)).length;return n>=3&&/[.?!]$/.test(s)&&!/(\.\.\.|…)$/.test(s)?s:''};
-const speak=t=>{SAYT=t;const k=auK(t),n=AU.get(k);if(!n)return ttsS(t);if(AUG)return auPlay(AUB+k+'.mp3',t);
+const speak=(t,r)=>{RT=r||1;SAYT=t;const k=auK(t),n=AU.get(k);if(!n)return ttsS(t);if(AUG)return auPlay(AUB+k+'.mp3',t);
   if(AUC[k])return auPlay(AUC[k],t);auPack(n).then(m=>{if(!m[k])return ttsS(t);const b=atob(m[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);AUC[k]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}));auPlay(AUC[k],t)}).catch(()=>ttsS(t))};
 const hasA=t=>!AU.size||!!AU.get(auK(t));
 const sayB=t=>!hasA(t)?'':`<button class="say" data-say="${esc(t)}">듣기</button>`;
@@ -297,6 +305,7 @@ function merge(r){let ch=false;const ta=o=>(o&&o.t)||0;
   const L=st.log||(st.log={}),RL=r.log||{};for(const k in RL)if((RL[k]||0)>(L[k]||0))L[k]=RL[k];for(const k in L)if((L[k]||0)>(RL[k]||0))ch=true;
   const a=st.day,b=r.day;if(b&&(!a||b.k>a.k||(b.k===a.k&&b.done.length>a.done.length)))st.day=b;else if(a&&(!b||a.k>b.k||a.done.length>b.done.length))ch=true;
   {const a=st.vd,b=r.vd;if(b&&(!a||b.k>a.k||(b.k===a.k&&b.done.length>a.done.length)))st.vd=b;else if(a&&(!b||a.k>b.k||a.done.length>b.done.length))ch=true}
+  {const a=st.qd,b=r.qd;if(b&&(!a||b.k>a.k||(b.k===a.k&&b.done.length>a.done.length)))st.qd=b;else if(a&&(!b||a.k>b.k||a.done.length>b.done.length))ch=true}
   if((r.ft||0)>(st.ft||0)){st.focus=r.focus;st.ft=r.ft}else if((st.ft||0)>(r.ft||0))ch=true;return ch}
 async function initCloud(){if(!(window.claude&&claude.use))return;
   try{const db=await claude.use('db'),u=await claude.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;
@@ -307,17 +316,17 @@ async function initCloud(){if(!(window.claude&&claude.use))return;
   }catch(e){}}
 
 /* ---------- 데이터 ---------- */
-let D=null,LS=[],LI={},CI={},W=[],WI={},AP={},TX=[];
+let D=null,LS=[],LI={},CI={},W=[],WI={},AP={},TX=[],WR=[];
 const WD=['일','월','화','수','목','금','토'];
 const TAGOF={art:0,prep:1,tense:3,form:4,comp:5,agree:6,order:8};
-const SH=['관사','전치사','복수형','시제','be동사','비교급','수일치','감정 -ed/-ing','질문 어순',"I don't think"],SHM={word:'단어 선택',habit:'말버릇',cond:'가정법',ans:'질문 의도'};
+const SH=['관사','전치사','복수형','시제','be동사·품사','비교급','수일치','감정 -ed/-ing','어순',"I don't think"],SHM={word:'단어 선택',habit:'말버릇',cond:'가정법',ans:'질문 의도'};
 function prep(d){D=d;LS=d.lessons;AU=new Map();Object.entries(d.au||{}).forEach(([n,ks])=>ks.forEach(k=>AU.set(k,n)));
   LS.forEach((l,i)=>{l.i=i;l.cards=[];LI[l.id]=l;const m=l.d.match(/(\d+)월 (\d+)일/);l.mo=+m[1];l.da=+m[2];l.dt=new Date(2026,l.mo-1,l.da);l.min=(l.m.match(/(\d+)분/)||[])[1];l.sh=l.mo+'/'+l.da});
   d.cards.forEach(c=>{CI[c.id]=c;if(LI[c.l])LI[c.l].cards.push(c)});
   W=d.gram.map((g,i)=>({key:'g'+i,i,h:g.h,s:SH[i]||g.h,n:g.n,g,subs:[],aps:[],tag:null}));
   for(const k in TAGOF)if(W[TAGOF[k]])W[TAGOF[k]].tag=k;
   d.mist.forEach(m=>{const L=m.link||[];if(L.length)W[L[0]].subs.push(...(m.subs||[]));else W.push({key:'m'+m.k,h:m.h,s:SHM[m.k]||m.h,n:'',m,subs:m.subs||[],aps:[],tag:m.k,extra:1})});
-  W.forEach(w=>{WI[w.key]=w;if(w.extra)w.n=d.cards.filter(c=>c.g.includes(w.tag)).length+'문장'});
+  const R5=new Set(LS.slice(-5).map(l=>l.id));W.forEach(w=>{WI[w.key]=w;if(w.m)w.g=w.m.pg;w.ids=(w.g.ids||[]).slice().reverse();w.r5=w.ids.filter(i=>R5.has(CI[i].l)).length;w.nl=new Set(w.ids.map(i=>CI[i].l)).size});WR=W.slice().sort((a,b)=>b.r5-a.r5||b.ids.length-a.ids.length);
   LS.forEach(l=>{(l.ap||[]).forEach(a=>{const w=a.g!=null?W[a.g]:WI['mword'];if(w)w.aps.push(Object.assign({l:l.id},a))});(l.tx||[]).forEach((t,j)=>TX.push({l:l.id,j,t}))});
   W.forEach(w=>appl(w).forEach(x=>AP[x.id]=x));
   $('sum').textContent=`${LS[0].d}부터 ${LS[LS.length-1].d}까지 ${LS.length}개 수업 · ${d.cards.length}문장`;}
@@ -363,7 +372,7 @@ function pickSpeak(n,ex){const t=DAY(),X=new Set(ex||[]),P=pool().filter(c=>!X.h
   const out=[],cap={};const add=(c,free)=>{if(out.length>=n||out.includes(c))return;const g=c.rh,lk='l'+c.l;if(!free){if((g!=null&&(cap[g]||0)>=2)||(cap[lk]||0)>=3)return;if(g!=null)cap[g]=(cap[g]||0)+1;cap[lk]=(cap[lk]||0)+1}out.push(c)};
   again.slice(0,Math.ceil(n/2)).forEach(c=>add(c));due.slice(0,3).forEach(c=>add(c));fresh.forEach(c=>add(c));[...again,...due,...fresh].forEach(c=>add(c,1));
   return out.map(c=>c.id)}
-const focusKey=()=>st.focus&&WI[st.focus]?st.focus:W[DAY()%4].key;
+const focusKey=()=>st.focus&&WI[st.focus]?st.focus:WR[DAY()%4].key;
 function pickAp(key,n){const t=DAY(),L=appl(WI[key]);
   return [...L.filter(x=>st.c[x.id]&&st.c[x.id].d<=t),...L.filter(x=>!st.c[x.id]),...L.filter(x=>st.c[x.id]&&st.c[x.id].d>t)].slice(0,n).map(x=>x.id)}
 function plan(){const t=DAY();if(st.day&&st.day.k===t&&st.day.ids.every(id=>CI[id]||AP[id]))return st.day;
@@ -508,7 +517,7 @@ function vPractice(){
   if(P.mode==='today'&&!P._ids&&!P._sk){P._sk=1;const u=und(0);if(u>=0)P.i=u}
   const opts=['<option value="all">전체 수업</option>'].concat(LS.slice().reverse().map(l=>`<option value="${esc(l.id)}"${l.id===P.les?' selected':''}>${esc(l.d)} · ${esc(l.t)}</option>`)).join('');
   const fw=WI[focusKey()];
-  let h=`<div class="chips">${P._ids?`<button class="on">같은 실수 ${P._ids.length}</button>`:''}${[['today',`오늘의 복습 ${p.done.length}/${p.ids.length}`],['all',`전체 문장 ${pool().filter(x=>!st.c[x.id]).length}`],['again',`다시 볼 문장 ${pool().filter(isA).length}`],['done',`암기 완료 ${pool().filter(x=>isM(st.c[x.id])).length}`],['weak',`${fw.s} 응용`]].map(m=>`<button data-m="${m[0]}" class="${!P._ids&&P.mode===m[0]?'on':''}">${esc(m[1])}</button>`).join('')}</div>`;
+  let h=(P.mode==='today'&&!P._ids?tdyH():'')+`<div class="chips">${P._ids?`<button class="on">같은 실수 ${P._ids.length}</button>`:''}${[['today',`오늘의 복습 ${p.done.length}/${p.ids.length}`],['all',`전체 문장 ${pool().filter(x=>!st.c[x.id]).length}`],['again',`다시 볼 문장 ${pool().filter(isA).length}`],['done',`암기 완료 ${pool().filter(x=>isM(st.c[x.id])).length}`],['weak',`${fw.s} 응용`]].map(m=>`<button data-m="${m[0]}" class="${!P._ids&&P.mode===m[0]?'on':''}">${esc(m[1])}</button>`).join('')}</div>`;
   if(!P._ids&&(P.mode==='all'||P.mode==='again'||P.mode==='done'))h+=`<select id="les" aria-label="수업 고르기" style="width:100%;margin-bottom:6px">${opts}</select>`;
   h+=seekH(ids);
   if(!ids.length){app.innerHTML=h+`<p class="empty">${P.mode==='again'?'다시 볼 문장이 없어요.':P.mode==='done'?'아직 없어요.':'다 봤어요.'}</p>`;hookP();return}
@@ -603,43 +612,54 @@ let sameN=30;
 /* ---------- 문제별 ---------- */
 function vWeak(key){
   if(key)return vWeakOne(key);const fw=WI[focusKey()];
-  let h=`<div class="card"><div class="row"><div class="grow"><div style="font-weight:700">오늘의 문법 · ${esc(fw.s)}</div><div class="sm mu">내 실수로 만든 응용 문장 ${appl(fw).length}개</div></div><a class="btn pri" href="#weak/${fw.key}" style="display:inline-flex;align-items:center">보기</a></div></div>
-  <h3>자주 틀리는 순서</h3>`+W.filter(w=>!w.extra).map((w,i)=>wRow(w,i+1)).join('')+`<h3>단어 선택·말버릇</h3>`+W.filter(w=>w.extra).map(w=>wRow(w,'·')).join('');
-  app.innerHTML=h}
-const wRow=(w,no)=>`<a class="wi" href="#weak/${w.key}"><span class="no">${no}</span><div class="x"><div class="t">${esc(w.h)}</div><div class="m">${esc(w.n)} · 응용 ${appl(w).length}문장</div></div><span class="chev"></span></a>`;
+  app.innerHTML=`<div class="card"><div class="row"><div class="grow"><div style="font-weight:700">오늘의 문법 · ${esc(fw.s)}</div><div class="sm mu">응용 문장 ${appl(fw).length}</div></div><a class="btn pri" href="#weak/${fw.key}" style="display:inline-flex;align-items:center">보기</a></div></div>
+  <h3>최근 5개 수업에서 많이 틀린 순서</h3>`+WR.map((w,i)=>`<a class="wi" href="#weak/${w.key}"><span class="no">${i+1}</span><div class="x"><div class="t">${esc(w.h)}</div><div class="m">최근 ${w.r5}문장 · 전체 ${w.ids.length}문장</div></div><span class="chev"></span></a>`).join('')}
+const LZ=(k,t,n,x,op)=>`<details class="lz" data-vs="${k}"${vOpen[k]||(vOpen[k]===undefined&&op)?' open':''}><summary><span>${t}${n===''?'':` <em>${n}</em>`}</span></summary><div class="lzb">${x}</div></details>`;
+const hookLZ=()=>app.querySelectorAll('[data-vs]').forEach(e=>e.ontoggle=()=>{vOpen[e.dataset.vs]=e.open});
+const WY=x=>x?`<details class="wy"><summary aria-label="설명"></summary><div class="vx">${x}</div></details>`:'';
+const egH=(e,x)=>`<div class="eg">${e[4]?`<div class="d">${esc(e[4])}</div>`:''}<div class="mf">${rich(e[0])}</div><div class="fixd">${rich(e[1])}${sayB(e[2])}</div><div class="m">${esc(e[3])}</div>${x||''}</div>`;
+const swR=(x,st1)=>`<div class="vr"><div class="h"><div><div class="sw"><del>${esc(x[5])}</del><ins>${esc(x[0])}</ins></div><div class="m">${esc(x[1])}</div></div>${starS(x[0],x[1])}</div>${WY(`<div class="mf">${rich(x[6])}</div><div class="fixd">${rich(x[7])}${sayB(x[2])}</div><div class="k">${esc(x[3])}</div><div class="n">${esc(x[4])}</div>`)}</div>`;
+let wN={};
 function vWeakOne(key){
-  const w=WI[key];if(!w){location.hash='#weak';return}const g=w.g;
-  let h=`<button class="back" id="bk">‹ 문제별</button><h2>${esc(w.h)}</h2><p class="sub">${esc(w.n)}</p>
-  <div class="row"><button class="btn pri grow" id="wgo">응용 문장으로 연습</button><button class="btn" id="setf">${focusKey()===key?'오늘의 문법 ✓':'오늘의 문법으로'}</button></div>`;
-  if(g){h+=`<div class="tip" style="font-weight:600;margin-top:12px">${esc(g.c)}</div><h3>왜 이렇게 틀릴까</h3><p style="margin:0">${rich(g.why)}</p><p>${rich(g.pat)}</p>
-   <h3>규칙</h3>`+g.rules.map((r,j)=>`<div class="rule"><div class="t">${j+1}. ${esc(r.t)}</div><div class="sm" style="margin:2px 0 4px">${rich(r.d)}</div>${r.eg.map(p=>`<div class="pair"><div class="t">${esc(p[0])}${sayB(p[0])}</div><div class="m">${esc(p[1])}</div></div>`).join('')}</div>`).join('')
-   +`<h3>헷갈리는 경우</h3>`+g.trap.map(t=>`<div class="pt"><div class="k">${esc(t[0])}</div><div class="v">${rich(t[1])}</div></div>`).join('')}
-  else h+=`<p>${rich(w.m.p)}</p>`;
-  const EX=[...(g?g.ex.map(x=>[x[0],x[1],x[2],x[3]]):[]),...w.subs.flatMap(s=>s.ex.map(x=>[x[0],x[1],x[2],s.t]))];
-  h+=`<h3>내가 틀린 문장 ${EX.length}</h3><div class="card">`+EX.map(x=>`<div class="exr"><div class="d">${esc(x[0])}${x[3]?' · '+esc(x[3]):''}</div><div class="said"><s>${esc(x[1])}</s></div><div class="fixd">${esc(x[2])}${sayB(x[2])}</div></div>`).join('')+`</div>`;
-  const A=appl(w);
-  h+=`<div class="row" style="justify-content:space-between"><h3>응용 문장 ${A.length}</h3><button class="btn" id="hen" style="min-height:34px;font-size:13px">${hideEn?'영어 보기':'영어 가리기'}</button></div><div class="card">${A.map(x=>`<div class="pair${hideEn?' hid':''}" data-rv><div class="t">${esc(x.en)}${sayB(x.en)}</div><div class="m">${esc(x.ko)}</div><div class="sm" style="color:var(--ac)">${esc(x.note||'')}</div></div>`).join('')}</div>`;
-  if(w.tag){const rec=LS.map(l=>[l,l.cards.filter(c=>c.g.includes(w.tag)).length]).filter(x=>x[1]).reverse();
-    h+=`<h3>나온 수업</h3>`+rec.map(([l,n])=>`<button class="li" data-gol="${esc(l.id)}" style="width:100%;text-align:left"><span class="grow"><b style="color:var(--ink)">${esc(l.d)}</b> <span class="sm mu">${n}문장</span></span><span class="chev"></span></button>`).join('')}
-  app.innerHTML=h;
+  const w=WI[key];if(!w){location.hash='#weak';return}const g=w.g,A=appl(w),K='w'+key,n=wN[key]||20;
+  let h=`<button class="back" id="bk">‹ 문제별</button><h2>${esc(w.h)}</h2><p class="sub">최근 5개 수업 ${w.r5}문장 · 전체 ${w.ids.length}문장</p>
+  <div class="row"><button class="btn pri grow" id="wca">카드로 외우기</button><button class="btn" id="wgo">응용 문장 연습</button></div><div class="btns" style="margin-top:8px"><button class="btn" id="setf">${focusKey()===key?'오늘의 문법 ✓':'오늘의 문법으로'}</button></div>
+  <div class="tip" style="font-weight:600;margin:12px 0 10px">${esc(g.c)}</div><div class="lzg">`+LZ(K+'y','왜 틀릴까','',`<div class="wp">${rich(g.why)}</div>`)+`</div><div class="lzg">`;
+  h+=g.tw?g.tw.map((t,j)=>LZ(K+'t'+j,esc(t[0]),t[1].length,t[1].map(x=>swR(x)).join(''))).join('')
+   :g.rules.map((r,j)=>LZ(K+'r'+j,esc(r.t),r.eg.length,`<div class="wp">${rich(r.d)}</div>`+r.eg.map(e=>egH(e)).join(''))).join('');
+  h+=`</div><div class="lzg">`;
+  if(g.trap.length)h+=LZ(K+'x','헷갈리는 경우',g.trap.length,g.trap.map(t=>`<div class="pt"><div class="k">${esc(t[0])}</div><div class="v">${rich(t[1])}</div></div>`).join(''));
+  h+=LZ(K+'m','내가 틀린 문장',w.ids.length,w.ids.slice(0,n).map(i=>{const c=CI[i];return `<div class="eg"><div class="d">${esc(lname(c.l))}</div><div class="mf">${c.od?rich(c.od):esc(c.o)}</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}</div></div>`}).join('')+(w.ids.length>n?`<button class="btn" id="wmo" style="width:100%;margin-top:8px">더 보기</button>`:''));
+  if(A.length)h+=LZ(K+'a','응용 문장',A.length,`<button class="btn" id="hen" style="min-height:34px;font-size:13px">${hideEn?'영어 보기':'영어 가리기'}</button>`+A.map(x=>`<div class="pair${hideEn?' hid':''}" data-rv><div class="t">${esc(x.en)}${sayB(x.en)}</div><div class="m">${esc(x.ko)}</div></div>`).join(''));
+  h+=LZ(K+'l','나온 수업',w.nl,LS.map(l=>[l,w.ids.filter(i=>CI[i].l===l.id).length]).filter(x=>x[1]).reverse().map(([l,c])=>`<button class="li" data-gol="${esc(l.id)}" style="width:100%;text-align:left"><span class="grow"><b style="color:var(--ink)">${esc(l.d)}</b> <span class="sm mu">${c}문장</span></span><span class="chev"></span></button>`).join(''))+`</div>`;
+  app.innerHTML=h;hookLZ();
   $('bk').onclick=()=>{location.hash='#weak'};
+  $('wca').onclick=()=>{VA();const d=vDk(g.tw?'my_word':'my_gram');vGo(VL.filter(x=>x.d===d&&(g.tw||x.s===w.s)),'#weak/'+key)};
   $('wgo').onclick=()=>{custom=A.map(x=>x.id);P={mode:'all',les:'all',i:0,shown:false};location.hash='#practice'};
+  if(!A.length)$('wgo').remove();
+  if($('wmo'))$('wmo').onclick=()=>{wN[key]=n+40;const y=scrollY;render(1);scrollTo(0,y)};
   $('setf').onclick=()=>{st.focus=key;st.ft=Date.now();if(st.day&&st.day.k===DAY()&&!st.day.done.length)st.day=null;save();render(1)};
   app.querySelectorAll('[data-gol]').forEach(b=>b.onclick=()=>{lsel=b.dataset.gol;q='';location.hash='#lessons'});
   hookHide()}
 
 /* ---------- 외울 표현 ---------- */
 let ptab=null;
-const starM=v=>{const g=(D.gl||{})[String(v.en).toLowerCase().replace(/\s+/g,' ').trim()]||v.ko;if(g)return `<div class="m">${esc(g)}</div>`;if(!v.src)return '';
-  const i=v.src[0].indexOf(v.en);return `<div class="m">${i<0?esc(v.src[0]):esc(v.src[0].slice(0,i))+'<b>'+esc(v.en)+'</b>'+esc(v.src[0].slice(i+v.en.length))}<br>${esc(v.src[1])}</div>`};
-function vPhr(){
-  const S0=Object.entries(st.star).filter(([k,v])=>v.on).sort((a,b)=>b[1].t-a[1].t);if(!ptab)ptab='tx';
+const koS=k=>{const m=String(k||'').match(/^「([^」]*)」[.\s]*([\s\S]*)$/);if(!m)return [String(k||''),''];return [m[1],m[2].split('. ').filter(x=>x&&!/어색|정중|안 맞음|틀림/.test(x)).join('. ')]};
+const stL=()=>Object.entries(st.star||{}).filter(([k,v])=>v.on).sort((a,b)=>b[1].t-a[1].t).map(([k,v])=>{
+  const g=(D.gl||{})[String(v.en).toLowerCase().replace(/\s+/g,' ').trim()],[m,n]=g?[g,'']:koS(v.ko),s=v.src&&v.src[0]!==v.en?v.src:null,i=s?s[0].indexOf(v.en):-1;
+  return {k,c:[v.en,m,s?s[0]:'',s?s[1]:'',n,i<0?[]:[i,i+v.en.length]]}});
+const isSt=e=>/[.?!…]$/.test(e)||e.split(' ').length>5;
+const exH=c=>(c[2]?`<div class="e">${vHl(c)}${sayB(c[2])}</div><div class="k">${esc(c[3])}</div>`:'')+(c[4]?`<div class="n"${c[2]?'':' style="margin-top:0;padding-top:0;border:0"'}>${esc(c[4])}</div>`:'');
+const pR=(c,star)=>`<div class="vr"><div class="h"><div><div class="t">${esc(c[0])}${sayB(c[0])}</div>${c[1]?`<div class="m">${esc(c[1])}</div>`:''}</div>${star||starS(c[0],c[1])}</div>${WY(exH(c))}</div>`;
+function vPhr(){VA();
+  const S0=stL();if(!ptab)ptab='tx';const dk={tx:'my_tx',sit:'my_sit',star:'my_star'}[ptab],d=vDk(dk);
   let h=`<div class="seg">${[['tx','선생님 표현 '+TX.length],['sit','상황별'],['star','저장 '+S0.length]].map(t=>`<button data-pt="${t[0]}" class="${ptab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`;
-  if(ptab==='tx')h+=TX.length?LS.filter(l=>l.tx).reverse().map(l=>`<h3>${esc(l.d)} 수업</h3>`+l.tx.map((t,j)=>`<div class="card"><div class="nat" style="font-size:18px">${esc(t[0])}${sayB(t[0])}</div><div class="ko">${esc(t[1])}</div><div class="tip">${esc(t[2])}${t[5]?`<div class="sm mu" style="margin-top:4px">녹취에는 「${esc(t[5])}」로 적혔어요.</div>`:''}</div>
-    <div class="lab">내 예문</div><div class="pair"><div class="t">${esc(t[3])}${sayB(t[3])}</div><div class="m">${esc(t[4])}</div></div>${starB('t:'+l.id+':'+j,t[0],t[1])}</div>`).join('')).join(''):'<p class="empty">아직 없어요.</p>';
-  if(ptab==='sit')h+=D.phr.map((g,gi)=>`<h3>${esc(g[0])}</h3><div class="card">${g[1].map((p,pi)=>`<div class="pair"><div class="t">${esc(p[0])}${sayB(p[0])}</div><div class="m">${esc(p[1])}</div>${starB('p:'+gi+':'+pi,p[0],p[1])}</div>`).join('')}</div>`).join('');
-  if(ptab==='star')h+=S0.length?`<div class="card">${S0.map(([k,v])=>`<div class="pair"><div class="t">${esc(v.en)}${sayB(v.en)}</div>${starM(v)}<button class="star on" data-unstar="${esc(k)}" aria-label="저장 취소">★</button></div>`).join('')}</div>`:'<p class="empty">저장한 표현이 없어요.</p>';
-  app.innerHTML=h;
+  if(d)h+=`<div class="btns" style="margin:0 0 12px"><button class="btn pri" id="pca">카드로 외우기</button></div><div class="lzg">`;
+  if(ptab==='star'){const G=[['표현',S0.filter(x=>!isSt(x.c[0]))],['문장',S0.filter(x=>isSt(x.c[0]))]].filter(x=>x[1].length);
+    h+=G.length?G.map((g,j)=>LZ('ps'+g[0],g[0],g[1].length,g[1].map(x=>pR(x.c,`<button class="star s on" data-unstar="${esc(x.k)}" aria-label="저장 취소">★</button>`)).join(''),!j)).join(''):'<p class="empty">저장한 표현이 없어요.</p>'}
+  else h+=d.s.map((g,j)=>LZ('p'+ptab+g[0],esc(g[0]),g[1].length,g[1].map(c=>pR(c)).join(''),!j)).join('');
+  app.innerHTML=h+(d?'</div>':'');hookLZ();
+  if($('pca'))$('pca').onclick=()=>vGo(VL.filter(x=>x.d===d),'#phr');
   app.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{ptab=b.dataset.pt;render()});
   app.querySelectorAll('[data-unstar]').forEach(b=>b.onclick=()=>{const k=b.dataset.unstar;st.star[k]=Object.assign({},st.star[k],{on:false,t:Date.now()});save();render(1)})}
 
@@ -691,13 +711,48 @@ function donutH(){const B=LS.slice(-3),r=errShare(B.map(l=>l.id));const ts=Objec
 
 /* ---------- 길 ---------- */
 let R={v:'practice'};
-function vPron(){const L=D.pron||[];const by={};L.forEach(x=>(by[x.l]=by[x.l]||[]).push(x));
-  let h='';LS.slice().reverse().forEach(l=>{const a=by[l.id];if(!a)return;
-    h+=`<h3>${esc(l.d)}</h3><div class="card">${a.map(x=>{const c=CI[x.id];return `<div class="pr"><div class="w"><span class="hd">${esc(x.h)}</span><span class="ar2">→</span><b>${esc(x.s)}</b>${sayB(x.s)}${starS(x.s,x.h)}</div>${x.x?`<div class="sm mu">${esc(x.x)}</div>`:''}${c?`<div class="sm mu">${esc(c.f)}</div>`:''}</div>`}).join('')}</div>`});
-  app.innerHTML=h||'<p class="empty">없어요.</p>'}
+let navO=null,QZ=null;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const qkey=t=>'q:'+auK(t);
+/* 4지선다: QZ={L:[{say,opts,ans,en,id,nt}],i,pick,ok,h} */
+function vQuiz(){const Z=QZ;
+  if(Z.i>=Z.L.length){app.innerHTML=`<div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:34px;font-weight:800;color:var(--ac)">${Z.ok} <span style="font-size:20px;color:var(--mu);font-weight:600">/ ${Z.L.length}</span></div></div>${Z.bad.length?`<h3>틀린 문제</h3><div class="card">${Z.bad.map(x=>`<div class="pair"><div class="t">${esc(x.en||x.say)}${sayB(x.say)}</div>${x.en?`<div class="m">${esc(x.ans)}</div>`:''}</div>`).join('')}</div>`:''}<div class="btns">${Z.bad.length?'<button class="btn" id="zb">틀린 문제만</button>':''}<button class="btn pri" id="ze">목록</button></div>`;
+    if($('zb'))$('zb').onclick=()=>{QZ={L:Z.bad.map(x=>Object.assign({},x,{opts:shuf(x.opts)})),i:0,pick:null,ok:0,bad:[],h:Z.h,re:1};render();speak(QZ.L[0].say)};$('ze').onclick=()=>{QZ=null;stopSay();render();scrollTo(0,0)};return}
+  const x=Z.L[Z.i],p=Z.pick;
+  app.innerHTML=`<div class="row"><button class="back" id="ze">‹ 목록</button><span class="grow"></span><span class="sm mu">${Z.i+1} / ${Z.L.length}</span></div><div class="bar" style="margin:6px 0 0"><i style="width:${Z.i/Z.L.length*100}%"></i></div>
+  <div class="card stud"><div class="sm mu">${esc(Z.h)}</div><div class="zp"><button class="zb" id="zp" aria-label="듣기"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button><button class="btn" id="zs">천천히</button></div>
+  <div class="zo">${x.opts.map((o,i)=>`<button data-zo="${i}" class="${p==null?'':o===x.ans?'ok':i===p?'no':'dim'}">${esc(o)}</button>`).join('')}</div>
+  ${p==null?'':(x.en?`<div class="vx"><div class="e">${esc(x.en)}</div>${(x.nt||[]).map(n=>`<div class="n"><b>${esc(n[0])}</b><br>${rich(n[1])}</div>`).join('')}</div>`:'')+`<div class="btns"><button class="btn pri" id="zn">${Z.i+1<Z.L.length?'다음':'결과'}</button></div>`}</div>`;
+  $('ze').onclick=()=>{QZ=null;stopSay();render();scrollTo(0,0)};$('zp').onclick=()=>speak(x.say);$('zs').onclick=()=>speak(x.say,.75);if(Z.L[Z.i+1])auPre(Z.L[Z.i+1].say);
+  app.querySelectorAll('[data-zo]').forEach(b=>b.onclick=()=>{const i=+b.dataset.zo;if(Z.pick!=null){if(!x.en)speak(x.opts[i]);return}
+    Z.pick=i;const ok=x.opts[i]===x.ans,t=DAY();if(ok)Z.ok++;else Z.bad.push(x);st.log[t]=(st.log[t]||0)+1;
+    if(x.id){const S=st.v||(st.v={}),o=S[x.id]||{b:0,n:0},nb=ok?Math.min((o.b||0)+1,6):0;S[x.id]={b:nb,d:t+(ok?IV[nb]:1),m:nb>=3,n:(o.n||0)+1,t:Date.now()};const q=st.qd;if(q&&q.k===t&&q.ids.includes(x.id)&&!q.done.includes(x.id))q.done.push(x.id)}
+    save();render(1)});
+  if($('zn'))$('zn').onclick=()=>{Z.i++;Z.pick=null;render();scrollTo(0,0);if(Z.L[Z.i])speak(Z.L[Z.i].say);else stopSay()}}
+let LQI=null;const lqI=()=>{if(LQI)return LQI;LQI={};D.lq.forEach(x=>LQI[qkey(x[0])]=x);return LQI};
+const LQN=10;
+function lqPick(n,ex){const I=lqI(),t=DAY(),S=st.v||{},X=new Set(ex),A=Object.keys(I).filter(k=>!X.has(k));
+  const due=ex.length?[]:A.filter(k=>S[k]&&S[k].d<=t).sort((a,b)=>S[a].b-S[b].b||S[a].d-S[b].d).slice(0,n),N=A.filter(k=>!S[k]);
+  const g=[4,3,2,1].map(p=>N.filter(k=>(I[k][3]/100|0)===p).sort((a,b)=>I[b][3]-I[a][3])),o=due.slice();let i=0;while(o.length<n&&g.some(x=>x.length)){const q=g[i++%4];if(q.length)o.push(q.shift())}return o}
+function lqPlan(){const t=DAY(),I=lqI();if(st.qd&&st.qd.k===t&&st.qd.ids.every(k=>I[k]))return st.qd;st.qd={k:t,ids:lqPick(LQN,[]),done:[]};saveLocal();return st.qd}
+const lqGo=(ids,h)=>{const I=lqI();QZ={L:ids.map(k=>{const x=I[k],q=D.qx[x[0]];return {id:k,say:x[0],en:x[0],ans:x[1],opts:shuf([x[1],...x[2]]),nt:(q&&q[1]||[]).slice(0,3)}}),i:0,pick:null,ok:0,bad:[],h};render();scrollTo(0,0);if(QZ.L[0])speak(QZ.L[0].say)};
+function vLis(){if(QZ)return vQuiz();const p=lqPlan(),n=p.ids.length,k=p.done.length,I=lqI(),S=st.v||{},W=Object.keys(I).filter(x=>S[x]&&S[x].b===0),ok=Object.keys(I).filter(x=>S[x]&&S[x].b>0).length;
+  app.innerHTML=`<div class="card"><div class="vc0"><span class="mu">오늘</span><b>${k}<span class="mu"> / ${n}</span></b><span class="grow"></span><span class="mu">알아들은 질문 ${ok} / ${D.lq.length}</span></div><div class="bar"><i style="width:${n?k/n*100:0}%"></i></div><div class="btns">${k<n?`<button class="btn pri" id="lgo">${k?'이어서':'시작'}</button>`:`<button class="btn pri" id="lmo">${LQN}개 더</button>`}</div></div>`
+   +(W.length?`<div class="lzg">${LZ('lqw','틀린 질문',W.length,W.map(x=>pR([I[x][0],I[x][1],'','','',[]])).join('')+'<button class="btn" id="lwr" style="width:100%;margin-top:8px">다시 풀기</button>')}</div>`:'');
+  hookLZ();if($('lgo'))$('lgo').onclick=()=>lqGo(p.ids.filter(x=>!p.done.includes(x)),'질문 듣기');
+  if($('lmo'))$('lmo').onclick=()=>{const m=lqPick(LQN,p.ids);if(!m.length)return;p.ids.push(...m);save();lqGo(m,'질문 듣기')};
+  if($('lwr'))$('lwr').onclick=()=>lqGo(shuf(W).slice(0,20),'틀린 질문')}
+const prS=(f,w)=>{const L=f.match(/[^.?!]+[.?!]*/g)||[f],k=w.toLowerCase().split(' ')[0];return (L.find(x=>x.toLowerCase().includes(k))||L[0]).trim()};
+const prGo=(L,h)=>{QZ={L:L.map(q=>{const a=q[Math.random()*4|0];return {say:a,ans:a,opts:shuf(q)}}),i:0,pick:null,ok:0,bad:[],h};render();scrollTo(0,0);speak(QZ.L[0].say)};
+function vPron(){if(QZ)return vQuiz();const A=D.pr||[];
+  app.innerHTML=`<div class="btns" style="margin:0 0 12px"><button class="btn pri" id="pmx">듣고 고르기</button></div><div class="lzg">${A.map((p,i)=>LZ('pr'+i,esc(p[0]),p[2].length,`<div class="wp">${rich(p[1])}</div>`+p[2].map(w=>`<div class="eg"><div class="pw"><span class="hd">${esc(w[0])}</span><span class="ar2">→</span><b>${esc(w[1])}</b>${sayB(w[2])}</div>${CI[w[3]]?`<div class="m">${esc(prS(CI[w[3]].f,w[2]))}</div>`:''}</div>`).join('')+`<button class="btn" data-pq="${i}" style="width:100%;margin-top:8px">듣고 고르기</button>`,!i)).join('')}</div>`;
+  hookLZ();$('pmx').onclick=()=>prGo(shuf(A.flatMap(p=>shuf(p[3]).slice(0,2))).slice(0,12),'발음');
+  app.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const p=A[+b.dataset.pq];prGo(shuf([...p[3],...(p[3].length<6?p[3]:[])]).slice(0,8),p[0])})}
+function tdyH(){const a=lqPlan(),v=vPlan(),t=new Date().toDateString(),y=SY.some(o=>new Date(o.t).toDateString()===t)?1:0;
+  return `<div class="tdy">${[['lis','듣기',a.done.length,a.ids.length],['say','1분 말하기',y,1],['voc','암기',v.done.length,v.ids.length]].map(x=>`<a href="#${x[0]}" class="${x[2]>=x[3]?'dn':''}"><span>${x[1]}</span><b>${x[2]}/${x[3]}</b><i style="width:${Math.min(1,x[2]/Math.max(1,x[3]))*100}%"></i></a>`).join('')}</div>`}
 function render(keep){if(!D)return;if(R.v!=='iv')dStop();if(R.v!=='say')syStop();const y=scrollY;
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===(R.v==='same'?(sameBack.slice(1).split('/')[0]||'lessons'):R.v)));
-  if(R.v==='same')vSame(R.a);else if(R.v==='lessons')vLessons();else if(R.v==='weak')vWeak(R.a);else if(R.v==='phr')vPhr();else if(R.v==='pron')vPron();else if(R.v==='growth')vGrowth();else if(R.v==='iv')vIv();else if(R.v==='voc')vVoc(R.a);else if(R.v==='say')vSay();else vPracticeOr();
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===(R.v==='same'?(sameBack.slice(1).split('/')[0]||'lessons'):R.v)));{const n=$('nav'),o=n.querySelector('.on');if(o&&navO!==o){navO=o;const a=o.getBoundingClientRect(),b=n.getBoundingClientRect();n.scrollLeft+=a.left-b.left-(b.width-a.width)/2}}
+  if(R.v==='same')vSame(R.a);else if(R.v==='lessons')vLessons();else if(R.v==='weak')vWeak(R.a);else if(R.v==='phr')vPhr();else if(R.v==='pron')vPron();else if(R.v==='lis')vLis();else if(R.v==='growth')vGrowth();else if(R.v==='iv')vIv();else if(R.v==='voc')vVoc(R.a);else if(R.v==='say')vSay();else vPracticeOr();
   if(keep)scrollTo(0,y)}
 function vPracticeOr(){if(custom){const ids=custom;P._c=ids}else P._c=null;vPracticeCustom()}
 function vPracticeCustom(){if(!P._c)return vPractice();
@@ -750,44 +805,59 @@ function dAns(){if(drT){clearInterval(drT);drT=null}DR.on='ans';stopSay();render
 
 /* ---------- 암기 ---------- */
 let VL=null,VI={},VM=null,vHide=0,vOpen={};const VN=10;
-const VA=()=>{if(VL)return VL;VL=[];(D.voc||[]).forEach(d=>d.s.forEach((s,j)=>s[1].forEach(c=>{const x={id:'v:'+c[0].toLowerCase(),d,s:s[0],j,c};VL.push(x);VI[x.id]=x})));return VL};
+let VD=[],VSG='';
+const vDk=id=>VD.find(x=>x.id===id);
+function vOwn(){const S=stL(),o=[],D1=(id,h,s)=>{s=s.filter(x=>x[1].length);if(s.length)o.push({id,h,s,my:1})};
+  D1('my_star','내가 저장한 표현',[['표현',S.map(x=>x.c).filter(c=>!isSt(c[0]))],['문장',S.map(x=>x.c).filter(c=>isSt(c[0]))]]);
+  D1('my_word','내가 틀린 단어',(WI.mword.g.tw||[]).map(t=>[t[0],t[1].map(x=>[x[0],x[1],x[2],x[3],x[4],[],{w:x[5],o:x[6],f:x[7],i:'w:'+x[8]+':'+x[0].toLowerCase()}])]));
+  D1('my_gram','내가 틀린 문법',WR.filter(w=>!w.g.tw).map(w=>[w.s,w.g.rules.flatMap(r=>r.eg.map(e=>[e[2],e[3],'','','',[],{o:e[0],f:e[1],q:e[4],t:r.t,d:r.d,i:'m:'+e[2].toLowerCase()}]))]));
+  D1('my_tx','선생님 표현',LS.filter(l=>l.tx).reverse().map(l=>[l.d+' 수업',l.tx.map(t=>[t[0],t[1],t[3],t[4],t[2],t[5]||[]])]));
+  D1('my_sit','상황별 표현',(D.phr||[]).map(g=>[g[0],g[1].map(p=>[p[0],p[1],p[2]||'',p[3]||'',p[4]||'',[]])]));
+  return o}
+const VA=()=>{if(VM&&VL)return VL;let n=0,mt=0;for(const k in st.star){const v=st.star[k];if(v.on)n++;if(v.t>mt)mt=v.t}const sg=n+'|'+mt;if(VL&&VSG===sg)return VL;
+  VSG=sg;VL=[];VI={};VD=[...vOwn(),...(D.voc||[])];VD.forEach(d=>d.s.forEach((s,j)=>s[1].forEach(c=>{const x={id:c[6]?c[6].i:'v:'+c[0].toLowerCase(),d,s:s[0],j,c};VL.push(x);if(!VI[x.id])VI[x.id]=x})));return VL};
+const vU=L=>{const s=new Set();return L.filter(x=>!s.has(x.id)&&s.add(x.id))};
+const vGo=(L,back,all)=>{L=vU(L);const r=L.filter(x=>!vOk(x));VM={ids:(r.length?r:L).map(x=>x.id),i:0,shown:false,back};if(R.v==='voc'){render();scrollTo(0,0)}else location.hash='#voc'};
 const vOk=x=>isM((st.v||{})[x.id]);
-function vPlan(){const t=DAY();VA();if(st.vd&&st.vd.k===t&&st.vd.ids.every(i=>VI[i]))return st.vd;
+function vPlan(){const t=DAY();VA();if(st.vd&&st.vd.k===t){const p=st.vd;if(!p.ids.every(i=>VI[i])){p.ids=p.ids.filter(i=>VI[i]);p.done=p.done.filter(i=>VI[i])}if(p.ids.length)return p}
   st.vd={k:t,ids:vPick(VN,[]),done:[]};saveLocal();return st.vd}
-function vPick(n,ex){const t=DAY(),X=new Set(ex),S=st.v||{},A=VA().filter(x=>!X.has(x.id));
+function vPick(n,ex){const t=DAY(),X=new Set(ex),S=st.v||{},A=vU(VA()).filter(x=>!X.has(x.id));
   const due=ex.length?[]:A.filter(x=>S[x.id]&&S[x.id].d<=t).sort((a,b)=>S[a.id].d-S[b.id].d).slice(0,20);
-  return [...due,...A.filter(x=>!S[x.id]).slice(0,n)].map(x=>x.id)}
+  const N=A.filter(x=>!S[x.id]),Q=VD.filter(d=>d.my).map(d=>N.filter(x=>x.d===d)),O=[];while(O.length<Math.ceil(n/2)&&Q.some(q=>q.length))Q.forEach(q=>{if(q.length&&O.length<Math.ceil(n/2))O.push(q.shift())});
+  const o=new Set(O.map(x=>x.id)),B=N.filter(x=>!x.d.my).slice(0,n-O.length);return [...due,...O,...B,...N.filter(x=>x.d.my&&!o.has(x.id)).slice(0,n-O.length-B.length)].map(x=>x.id)}
 function vMark(id,r){const t=DAY(),S=st.v||(st.v={}),o=S[id]||{b:0,n:0};let b,d,m=false;
   if(r==='again'){b=0;d=t+1}else if(r==='d1'){b=1;d=t+1}else if(r==='d4'){b=2;d=t+4}else{b=Math.min(Math.max(o.b||0,2)+1,6);d=t+IV[b];m=true}
   S[id]={b,d,m,n:(o.n||0)+1,t:Date.now()};st.log[t]=(st.log[t]||0)+1;const p=st.vd;if(p&&p.k===t&&p.ids.includes(id)&&!p.done.includes(id)&&r!=='again')p.done.push(id);save()}
 const vHl=c=>{const h=c[5]||[],e=c[2];let o='',p=0;for(let i=0;i<h.length;i+=2){o+=esc(e.slice(p,h[i]))+'<mark>'+esc(e.slice(h[i],h[i+1]))+'</mark>';p=h[i+1]}return o+esc(e.slice(p))};
 const vStar=c=>starS(c[0],c[1]);
-function vVoc(a){VA();if(VM)return vCard();const d=a&&(D.voc||[]).find(x=>x.id===a);if(d)return vDeck(d);
-  const p=vPlan(),n=p.ids.length,k=p.done.length,all=VL.length,ok=VL.filter(vOk).length;
+function vVoc(a){VA();if(VM)return vCard();const d=a&&vDk(a);if(d)return vDeck(d);
+  const p=vPlan(),n=p.ids.length,k=p.done.length,U=vU(VL),all=U.length,ok=U.filter(vOk).length;
   let h=`<div class="card"><div class="vc0"><span class="mu">오늘</span><b>${k}<span class="mu"> / ${n}</span></b><span class="grow"></span><span class="mu">외운 표현 ${ok} / ${all}</span></div><div class="bar"><i style="width:${n?k/n*100:0}%"></i></div><div class="btns">${k<n?`<button class="btn pri" id="vgo">${k?'이어서':'시작'}</button>`:`<button class="btn pri" id="vmo">${VN}개 더</button>`}</div></div>`;
-  h+=`<div class="lzg">${D.voc.map(x=>{const L=VL.filter(y=>y.d===x),o=L.filter(vOk).length;return `<a class="vd" href="#voc/${x.id}"><span class="t">${esc(x.h)}</span><span class="n">${o} / ${L.length}</span><span class="bar"><i style="width:${o/L.length*100}%"></i></span></a>`}).join('')}</div>`;
+  h+=[1,0].map(m=>`<div class="lzg">${VD.filter(x=>!!x.my===!!m).map(x=>{const L=vU(VL.filter(y=>y.d===x)),o=L.filter(vOk).length;return `<a class="vd" href="#voc/${x.id}"><span class="t">${esc(x.h)}</span><span class="n">${o} / ${L.length}</span><span class="bar"><i style="width:${o/L.length*100}%"></i></span></a>`}).join('')}</div>`).join('');
   app.innerHTML=h;
   const go=()=>{VM={ids:p.ids.filter(i=>!p.done.includes(i)),i:0,shown:false,today:1};render();scrollTo(0,0)};
   if($('vgo'))$('vgo').onclick=go;
   if($('vmo'))$('vmo').onclick=()=>{const m=vPick(VN,p.ids);if(!m.length)return;p.ids.push(...m);save();go()}}
+const mtH=c=>{const m=c[6];return `<div class="mf">${rich(m.o)}</div><div class="fixd">${rich(m.f)}${sayB(c[2]||c[0])}</div>${c[3]?`<div class="k">${esc(c[3])}</div>`:''}<div class="n">${m.t?`<b>${esc(m.t)}</b><br>${rich(m.d)}`:esc(c[4])}</div>`};
+const vRow=x=>{const c=x.c,m=c[6];return `<div class="vr${vHide?' hid':''}"><div class="h"><div><div class="t${vOk(x)?' ok':''}">${esc(c[0])}${c[2]||m?'':sayB(c[0])}</div>${c[1]?`<div class="m">${esc(c[1])}</div>`:''}</div>${vStar(c)}</div>${WY(m?mtH(c):exH(c))}</div>`};
 function vDeck(d){const L=VL.filter(x=>x.d===d),o=L.filter(vOk).length;
   let h=`<button class="back" id="bk">‹ 암기</button><h2>${esc(d.h)}</h2><p class="sub">${o} / ${L.length}</p><div class="row"><button class="btn pri grow" id="vgo">카드로 외우기</button><button class="btn" id="vh">${vHide?'영어 보기':'영어 가리기'}</button></div>`;
-  h+=`<div class="lzg">${d.s.map((s,j)=>{const S=L.filter(x=>x.j===j),k=d.id+j;return `<details class="lz" data-vs="${k}"${vOpen[k]||(vOpen[k]===undefined&&!j)?' open':''}><summary><span>${esc(s[0])} <em>${S.filter(vOk).length} / ${S.length}</em></span></summary><div class="lzb">${S.map(x=>{const c=x.c;return `<div class="vr${vHide?' hid':''}"><div class="h"><div><div class="t${vOk(x)?' ok':''}">${esc(c[0])}</div><div class="m">${esc(c[1])}</div></div>${vStar(c)}</div><details class="wy"><summary aria-label="예문"></summary><div class="vx"><div class="e">${vHl(c)}${sayB(c[2])}</div><div class="k">${esc(c[3])}</div>${c[4]?`<div class="n">${esc(c[4])}</div>`:''}</div></details></div>`}).join('')}</div></details>`}).join('')}</div>`;
+  h+=`<div class="lzg">${d.s.map((s,j)=>{const S=L.filter(x=>x.j===j),k=d.id+j;return `<details class="lz" data-vs="${k}"${vOpen[k]||(vOpen[k]===undefined&&!j)?' open':''}><summary><span>${esc(s[0])} <em>${S.filter(vOk).length} / ${S.length}</em></span></summary><div class="lzb">${S.map(x=>{const c=x.c;return vRow(x)}).join('')}</div></details>`}).join('')}</div>`;
   app.innerHTML=h;$('bk').onclick=()=>{location.hash='#voc'};$('vh').onclick=()=>{vHide=vHide?0:1;render(1)};
-  $('vgo').onclick=()=>{const r=L.filter(x=>!vOk(x));VM={ids:(r.length?r:L).map(x=>x.id),i:0,shown:false};render();scrollTo(0,0)};
+  $('vgo').onclick=()=>vGo(L);
   app.querySelectorAll('[data-vs]').forEach(e=>e.ontoggle=()=>{vOpen[e.dataset.vs]=e.open});
   app.querySelectorAll('.vr').forEach(e=>e.addEventListener('click',ev=>{if(e.classList.contains('hid')&&!ev.target.closest('button,summary'))e.classList.remove('hid')}))}
-function vCard(){const M=VM,end=()=>{VM=null;stopSay();render();scrollTo(0,0)};
+function vCard(){const M=VM,end=()=>{const b=M.back;VM=null;stopSay();if(b){location.hash=b;return}render();scrollTo(0,0)};
   if(M.i>=M.ids.length){app.innerHTML=`<div class="card" style="background:var(--goodbg);border-color:transparent"><b style="color:var(--good)">다 했어요.</b> <span class="sm">${M.ids.length}개</span></div><div class="btns"><button class="btn" id="vag">한 번 더</button><button class="btn pri" id="vend">목록</button></div>`;
     $('vag').onclick=()=>{M.ids=[...new Set(M.ids)];M.i=0;M.shown=false;render()};$('vend').onclick=end;return}
-  const x=VI[M.ids[M.i]],c=x.c;
+  const x=VI[M.ids[M.i]],c=x.c,m=c[6],sy=c[2]||c[0],pl=t=>t.replace(/<[^>]+>/g,'');
   let h=`<div class="row"><button class="back" id="vend">‹ 목록</button><span class="grow"></span><span class="sm mu">${M.i+1} / ${M.ids.length}</span></div><div class="bar" style="margin:6px 0 0"><i style="width:${M.i/M.ids.length*100}%"></i></div><div class="card stud"><div class="sm mu">${esc(x.d.h)} · ${esc(x.s)}</div>`;
-  if(!M.shown)h+=`<div class="q" style="margin-bottom:8px">${esc(c[1])}</div><div class="vk">${esc(c[3])}</div><div class="btns" style="margin-top:0"><button class="btn pri" id="vs">영어 보기</button></div>`;
-  else h+=`<div class="vp">${esc(c[0])}${vStar(c)}</div><div class="vk" style="margin-bottom:0">${esc(c[1])}</div><div class="vx" style="margin-top:14px"><div class="e">${vHl(c)}${sayB(c[2])}</div><div class="k">${esc(c[3])}</div>${c[4]?`<div class="n">${esc(c[4])}</div>`:''}</div><div class="btns rate"><button class="btn" data-r="again">다시</button><button class="btn" data-r="d1">1일 뒤</button><button class="btn" data-r="d4">4일 뒤</button><button class="btn pri" data-r="ok">외웠어요</button></div>`;
+  if(!M.shown)h+=`${m&&m.q?`<div class="vk" style="margin-bottom:6px">${esc(m.q)}</div>`:''}<div class="q" style="margin-bottom:8px">${esc(c[1])}</div>${c[3]?`<div class="vk"${m?' style="margin-bottom:8px"':''}>${esc(c[3])}</div>`:''}${m?`<div class="vo">${esc(pl(m.o))}</div>`:''}<div class="btns" style="margin-top:${c[3]||m?0:14}px"><button class="btn pri" id="vs">영어 보기</button></div>`;
+  else h+=`<div class="vp${c[0].length>40?' l':''}">${m&&m.t?rich(m.f):esc(c[0])}${c[2]?'':sayB(c[0])}${vStar(c)}</div><div class="vk" style="margin-bottom:0">${esc(c[1])}</div>${m?`<div class="vx" style="margin-top:14px">${m.t?`<div class="mf">${rich(m.o)}</div><div class="n"><b>${esc(m.t)}</b><br>${rich(m.d)}</div>`:mtH(c)}</div>`:c[2]||c[4]?`<div class="vx" style="margin-top:14px">${exH(c)}</div>`:''}<div class="btns rate"><button class="btn" data-r="again">다시</button><button class="btn" data-r="d1">1일 뒤</button><button class="btn" data-r="d4">4일 뒤</button><button class="btn pri" data-r="ok">외웠어요</button></div>`;
   app.innerHTML=h+`</div><div class="btns"><button class="btn" id="prev">이전</button><button class="btn" id="next">다음</button></div>`;
   $('vend').onclick=end;const mv=k=>{M.i=Math.max(0,M.i+k);M.shown=false;stopSay();render()};
-  $('prev').onclick=()=>mv(-1);$('next').onclick=()=>mv(1);auPre(c[2]);
-  if($('vs'))$('vs').onclick=()=>{M.shown=true;render();speak(c[2])};
+  $('prev').onclick=()=>mv(-1);$('next').onclick=()=>mv(1);auPre(sy);
+  if($('vs'))$('vs').onclick=()=>{M.shown=true;render();speak(sy)};
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=b.dataset.r;vMark(x.id,r);if(r==='again'&&M.ids.slice(M.i+1).indexOf(x.id)<0)M.ids.splice(Math.min(M.i+5,M.ids.length),0,x.id);mv(1)})}
 
 /* ---------- 1분 말하기 ---------- */
@@ -866,7 +936,7 @@ app.addEventListener('click',e=>{if(TT&&TTon&&e.target.closest('[data-say]')){TT
 function sayH(){const A=SY.slice(-14);if(!A.length)return '';const W=A.map(o=>wcnt(o.tx)),mx=Math.max(...W,1),days=new Set(SY.map(o=>syD(o.t)+new Date(o.t).getFullYear())).size;
   return `<h3>1분 말하기</h3><div class="card"><div class="sm mu">말한 날 ${days}일 · 말한 단어</div><div class="vb" style="--n:14">${A.map((o,i)=>`<div class="vc" title="${syD(o.t)} ${W[i]}"><span>${W[i]}</span><div class="vt"><i class="uk" style="background:var(--ac);height:${(W[i]/mx*100).toFixed(1)}%"></i></div><em>${new Date(o.t).getMonth()+1}/${new Date(o.t).getDate()}</em></div>`).join('')}</div></div>`}
 
-function route(){const h=decodeURIComponent(location.hash.slice(1)).split('/');R={v:h[0]||'practice',a:h[1]||null};if(R.v!=='practice')custom=null;if(R.v!=='voc')VM=null;render();scrollTo(0,0)}
+function route(){const h=decodeURIComponent(location.hash.slice(1)).split('/');R={v:h[0]||'practice',a:h[1]||null};if(R.v!=='practice')custom=null;if(R.v!=='voc')VM=null;QZ=null;render();scrollTo(0,0)}
 addEventListener('hashchange',route);
 app.addEventListener('click',e=>{const sm=e.target.closest('[data-same]');if(sm){e.preventDefault();sameBack=location.hash||'#practice';sameN=30;location.hash='#same/'+encodeURIComponent(sm.dataset.same);return}
   const b=e.target.closest('[data-say]');if(b&&b.tagName!=='BUTTON'&&!getSelection().isCollapsed)return;if(b){e.preventDefault();e.stopPropagation();if(isPlaying()&&SAYT===b.dataset.say){stopSay();return}SAYT=b.dataset.say;speak(b.dataset.say);return}
