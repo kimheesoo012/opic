@@ -240,6 +240,10 @@ details.wy[open]>summary{background:var(--ac)}
 .lzg+.lzg{margin-top:12px}.eg{padding:10px 0;border-top:1px solid var(--ln)}.eg:first-child,.wp+.eg{border-top:0}.eg .d{font-size:12.5px;color:var(--mu);margin-bottom:2px}.eg .mf,.vx .mf{font-size:15px;line-height:1.5;color:var(--mu)}.eg .fixd,.vx .fixd{margin-top:2px;line-height:1.5}.eg .m{font-size:14.5px;color:var(--mu);margin-top:1px}.wp{font-size:15px;line-height:1.65;padding:2px 0 6px}.vx .fixd ins,.stud .vp ins{color:var(--fx);background:var(--fxbg);text-decoration:none}
 .sw{font-size:16.5px;font-weight:700;line-height:1.5;display:flex;flex-wrap:wrap;gap:0 10px}.sw del{font-weight:500}.sw ins{color:var(--fx);background:var(--fxbg);border-radius:4px;padding:0 2px;text-decoration:none}
 .stud .vp.l{font-size:20px}.stud .vo{font-size:16px;line-height:1.5;color:var(--ink);background:var(--soft);border-radius:12px;padding:10px 14px;margin:0 0 18px}.lz .vr .m{font-size:15px}
+.sqg{width:100%;margin:2px 0 8px;color:var(--ac);font-weight:700}
+.sqx{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;background:var(--card);border:1px solid var(--ln);border-radius:999px;padding:5px 8px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:50}.sqx[hidden]{display:none}
+.sqx button{border:0;background:none;color:var(--ac);min-width:48px;height:44px;border-radius:999px;font-size:15px;font-weight:700;display:grid;place-items:center}.sqx svg{width:22px;height:22px;fill:currentColor}#sqs{background:var(--acbg)}
+.npl{outline:2px solid var(--ac);outline-offset:3px;border-radius:12px}
 .vx .xl{font-size:12.5px;font-weight:600;color:var(--mu);margin-bottom:3px}
 .btn.pri,.chips button.on,.wi .no{color:light-dark(#fff,#0c1a2c)}
 .zp{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0 18px}.zb{width:72px;height:72px;border-radius:50%;background:var(--ac);color:var(--card);border:0;display:grid;place-items:center;padding-left:4px}
@@ -275,14 +279,25 @@ const AUG=/github\.io$/.test(location.hostname),AUP={},AUC={};
 const auPack=n=>AUP[n]||(AUP[n]=fetch('au/p/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete AUP[n];throw e}));
 const auPre=t=>{try{const n=AU.get(auK(t));if(n&&!AUG)auPack(n).catch(()=>{})}catch(e){}};
 const auPlay=(src,t)=>{try{speechSynthesis.cancel()}catch(e){}try{if(AEL)AEL.pause();AEL=new Audio(src);AEL.defaultPlaybackRate=AEL.playbackRate=RT;AEL.onerror=()=>ttsS(t);const pr=AEL.play();if(pr&&pr.catch)pr.catch(()=>ttsS(t))}catch(e){ttsS(t)}};
-let SAYT='';const isPlaying=()=>{try{return (AEL&&!AEL.paused&&!AEL.ended)||speechSynthesis.speaking}catch(e){return false}};
-const stopSay=()=>{try{if(AEL)AEL.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
+let SAYT='',SQ=null,SQR=1,SQP={};const isPlaying=()=>{try{return (AEL&&!AEL.paused&&!AEL.ended)||speechSynthesis.speaking}catch(e){return false}};
+const stopSay=()=>{if(SQ)sqEnd();try{if(AEL)AEL.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
 const HG=/[\uac00-\ud7a3\u3131-\u318e]/;
 const qSay=t=>{t=String(t||'');if(!HG.test(t))return t;const s0=t.replace(/\([^)]*\)/g,m=>HG.test(m)?' ':m);
   const tk=s0.split(/\s+/).filter(Boolean).concat(['가']);let best=[],cur=[];for(const w of tk){if(HG.test(w)){if(cur.length>best.length)best=cur;cur=[]}else cur.push(w)}
   const s=best.join(' '),n=best.filter(w=>/[A-Za-z]/.test(w)).length;return n>=3&&/[.?!]$/.test(s)&&!/(\.\.\.|…)$/.test(s)?s:''};
 const speak=(t,r)=>{RT=r||1;SAYT=t;const k=auK(t),n=AU.get(k);if(!n)return ttsS(t);if(AUG)return auPlay(AUB+k+'.mp3',t);
   if(AUC[k])return auPlay(AUC[k],t);auPack(n).then(m=>{if(!m[k])return ttsS(t);const b=atob(m[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);AUC[k]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}));auPlay(AUC[k],t)}).catch(()=>ttsS(t))};
+const auSrc=t=>{const k=auK(t),n=AU.get(k);if(!n)return Promise.reject();if(AUG)return Promise.resolve(AUB+k+'.mp3');if(AUC[k])return Promise.resolve(AUC[k]);
+  return auPack(n).then(m=>{if(!m[k])throw 0;const b=atob(m[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return AUC[k]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}))})};
+const sqL=()=>[...app.querySelectorAll('[data-say]')].filter(e=>{if(!e.offsetParent)return false;const fx=e.closest('.fixd'),cd=fx&&fx.closest('.card');if(cd&&cd.querySelector('.nat [data-say]'))return false;for(let p=e,d;(d=p.parentElement&&p.parentElement.closest('details'));p=d)if(!d.open){const m=e.closest('summary');if(!m||m.parentElement!==d)return false}return true});
+const sqMark=go=>{app.querySelectorAll('.npl').forEach(x=>x.classList.remove('npl'));if(!SQ)return;const L=sqL();let e=L[SQ.i];if(!e||e.dataset.say!==SQ.t){const j=L.findIndex(x=>x.dataset.say===SQ.t);if(j<0)return;SQ.i=j;e=L[j]}
+  const c=e.closest('.tk .bb,.pair')||e.closest('.qq')||e.closest('.card')||e;c.classList.add('npl');if(go){const r=c.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-90)scrollBy({top:r.top-Math.max(90,innerHeight*.28),behavior:'smooth'})}};
+function sqPlay(i){if(!SQ)return;clearTimeout(SQ.w);const L=sqL();if(i>=L.length){SQP[SQ.k]=0;return stopSay()}i=Math.max(0,i);const S=SQ,t=L[i].dataset.say;S.i=i;S.t=SAYT=t;SQP[S.k]=i;sqMark(1);const nx=n=>{if(SQ===S&&S.t===t)S.w=setTimeout(()=>sqPlay(S.i+1),n)};
+  auSrc(t).then(u=>{if(SQ!==S||S.t!==t)return;if(AEL&&AEL!==S.a)AEL.pause();AEL=S.a;S.a.src=u;S.a.defaultPlaybackRate=S.a.playbackRate=SQR;S.a.onended=()=>nx(650/SQR);S.a.onerror=()=>nx(200);const p=S.a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'&&SQ===S)stopSay()});if(L[i+1]){auPre(L[i+1].dataset.say)}},()=>nx(100))}
+function sqStart(k,ti){stopSay();SQ={k,i:0,t:'',a:new Audio(),w:0};$('sqx').hidden=false;$('sqrt').textContent=SQR+'×';
+  try{const m=navigator.mediaSession;if(m){m.metadata=new MediaMetadata({title:ti,artist:'영어 회화 교정 노트'});m.setActionHandler('nexttrack',()=>{if(SQ)sqPlay(SQ.i+1)});m.setActionHandler('previoustrack',()=>{if(SQ)sqPlay(SQ.i-1)});m.setActionHandler('pause',()=>stopSay())}}catch(e){}
+  sqPlay(SQP[k]||0)}
+function sqEnd(){clearTimeout(SQ.w);const a=SQ.a;SQ=null;try{a.onended=a.onerror=null;a.pause()}catch(e){}$('sqx').hidden=true;sqMark()}
 const hasA=t=>!AU.size||!!AU.get(auK(t));
 const sayB=t=>!hasA(t)?'':`<button class="say" data-say="${esc(t)}">듣기</button>`;
 
@@ -566,6 +581,7 @@ function vLessons(){
     const tabs=[['me','내 문장']];if(l.talk)tabs.push(['talk','전체 대화']);if(l.ap)tabs.push(['ap','응용 문장']);
     const tb=tabs.find(t=>t[0]===ltab[lsel])?ltab[lsel]:'me';
     if(tabs.length>1)h+=`<div class="seg">${tabs.map(t=>`<button data-tb="${t[0]}" class="${t[0]===tb?'on':''}">${t[1]}</button>`).join('')}</div>`;
+    h+='<button class="btn sqg" id="sqg">이어 듣기</button>';
     if(tb==='me'){const f=lf[lsel]||'all';let c=l.cards;const fixN=c.filter(x=>!isOk(x)&&!isAsr(x)).length;
       h+=`<div class="chips"><button data-f="all" class="${f==='all'?'on':''}">전체 ${c.length}</button><button data-f="fix" class="${f==='fix'?'on':''}">고친 문장 ${fixN}</button><button data-f="ok" class="${f==='ok'?'on':''}">맞게 말한 문장 ${c.filter(isOk).length}</button></div>`;
       if(f==='fix')c=c.filter(x=>!isOk(x)&&!isAsr(x));if(f==='ok')c=c.filter(isOk);h+=c.map(x=>sc(x)).join('')}
@@ -585,6 +601,7 @@ function vLessons(){
   $('q').addEventListener('compositionend',e=>{q=e.target.value;const p=e.target.selectionStart;render();const n=$('q');n.focus();try{n.setSelectionRange(p,p)}catch(_){}});
   $('q').oninput=e=>{if(e.isComposing)return;q=e.target.value;const p=e.target.selectionStart;render();const n=$('q');n.focus();try{n.setSelectionRange(p,p)}catch(_){}};
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lsel=b.dataset.l;q='';render();scrollTo(0,0)});
+  {const g=$('sqg'),k=qq?'':lsel+'/'+(ltab[lsel]||'me')+'/'+(lf[lsel]||'all');if(SQ&&SQ.k!==k)stopSay();else if(SQ)sqMark();if(g)g.onclick=()=>sqStart(k,l.t)}
   app.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{ltab[lsel]=b.dataset.tb;render(1)});
   app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{lf[lsel]=b.dataset.f;render(1)});
   if($('apgo'))$('apgo').onclick=()=>{P={mode:'all',les:'all',i:0,shown:false};custom=l.ap.flatMap(a=>a.s.map(p=>'a:'+p[0]));location.hash='#practice'};
@@ -739,11 +756,11 @@ function lqPick(n,ex){const I=lqI(),t=DAY(),S=st.v||{},X=new Set(ex),A=Object.ke
 function lqPlan(){const t=DAY(),I=lqI();if(st.qd&&st.qd.k===t&&st.qd.ids.every(k=>I[k]))return st.qd;st.qd={k:t,ids:lqPick(LQN,[]),done:[]};saveLocal();return st.qd}
 const lqGo=(ids,h)=>{const I=lqI();QZ={L:ids.map(k=>{const x=I[k],q=D.qx[x[0]];return {id:k,say:x[0],en:x[0],ans:x[1],opts:shuf([x[1],...x[2]]),nt:(q&&q[1]||[]).slice(0,3)}}),i:0,pick:null,ok:0,bad:[],h};render();scrollTo(0,0);if(QZ.L[0])speak(QZ.L[0].say)};
 function vLis(){if(QZ)return vQuiz();const p=lqPlan(),n=p.ids.length,k=p.done.length,I=lqI(),S=st.v||{},W=Object.keys(I).filter(x=>S[x]&&S[x].b===0),ok=Object.keys(I).filter(x=>S[x]&&S[x].b>0).length;
-  app.innerHTML=`<div class="card"><div class="vc0"><span class="mu">오늘</span><b>${k}<span class="mu"> / ${n}</span></b><span class="grow"></span><span class="mu">알아들은 질문 ${ok} / ${D.lq.length}</span></div><div class="bar"><i style="width:${n?k/n*100:0}%"></i></div><div class="btns">${k<n?`<button class="btn pri" id="lgo">${k?'이어서':'시작'}</button>`:`<button class="btn pri" id="lmo">${LQN}개 더</button>`}</div></div>`
-   +(W.length?`<div class="lzg">${LZ('lqw','틀린 질문',W.length,W.map(x=>pR([I[x][0],I[x][1],'','','',[]])).join('')+'<button class="btn" id="lwr" style="width:100%;margin-top:8px">다시 풀기</button>')}</div>`:'');
-  hookLZ();if($('lgo'))$('lgo').onclick=()=>lqGo(p.ids.filter(x=>!p.done.includes(x)),'질문 듣기');
-  if($('lmo'))$('lmo').onclick=()=>{const m=lqPick(LQN,p.ids);if(!m.length)return;p.ids.push(...m);save();lqGo(m,'질문 듣기')};
-  if($('lwr'))$('lwr').onclick=()=>lqGo(shuf(W).slice(0,20),'틀린 질문')}
+  app.innerHTML=`<div class="card"><div class="vc0"><span class="mu">오늘</span><b>${k}<span class="mu"> / ${n}</span></b><span class="grow"></span><span class="mu">알아들은 문장 ${ok} / ${D.lq.length}</span></div><div class="bar"><i style="width:${n?k/n*100:0}%"></i></div><div class="btns">${k<n?`<button class="btn pri" id="lgo">${k?'이어서':'시작'}</button>`:`<button class="btn pri" id="lmo">${LQN}개 더</button>`}</div></div>`
+   +(W.length?`<div class="lzg">${LZ('lqw','틀린 문장',W.length,W.map(x=>pR([I[x][0],I[x][1],'','','',[]])).join('')+'<button class="btn" id="lwr" style="width:100%;margin-top:8px">다시 풀기</button>')}</div>`:'');
+  hookLZ();if($('lgo'))$('lgo').onclick=()=>lqGo(p.ids.filter(x=>!p.done.includes(x)),'듣기');
+  if($('lmo'))$('lmo').onclick=()=>{const m=lqPick(LQN,p.ids);if(!m.length)return;p.ids.push(...m);save();lqGo(m,'듣기')};
+  if($('lwr'))$('lwr').onclick=()=>lqGo(shuf(W).slice(0,20),'틀린 문장')}
 const prS=(f,w)=>{const L=f.match(/[^.?!]+[.?!]*/g)||[f],k=w.toLowerCase().split(' ')[0];return (L.find(x=>x.toLowerCase().includes(k))||L[0]).trim()};
 const prGo=(L,h)=>{QZ={L:L.map(q=>{const a=q[Math.random()*4|0];return {say:a,ans:a,opts:shuf(q)}}),i:0,pick:null,ok:0,bad:[],h};render();scrollTo(0,0);speak(QZ.L[0].say)};
 function vPron(){if(QZ)return vQuiz();const A=D.pr||[];
@@ -938,10 +955,13 @@ app.addEventListener('click',e=>{if(TT&&TTon&&e.target.closest('[data-say]')){TT
 function sayH(){const A=SY.slice(-14);if(!A.length)return '';const W=A.map(o=>wcnt(o.tx)),mx=Math.max(...W,1),days=new Set(SY.map(o=>syD(o.t)+new Date(o.t).getFullYear())).size;
   return `<h3>1분 말하기</h3><div class="card"><div class="sm mu">말한 날 ${days}일 · 말한 단어</div><div class="vb" style="--n:14">${A.map((o,i)=>`<div class="vc" title="${syD(o.t)} ${W[i]}"><span>${W[i]}</span><div class="vt"><i class="uk" style="background:var(--ac);height:${(W[i]/mx*100).toFixed(1)}%"></i></div><em>${new Date(o.t).getMonth()+1}/${new Date(o.t).getDate()}</em></div>`).join('')}</div></div>`}
 
-function route(){const h=decodeURIComponent(location.hash.slice(1)).split('/');R={v:h[0]||'practice',a:h[1]||null};if(R.v!=='practice')custom=null;if(R.v!=='voc')VM=null;QZ=null;render();scrollTo(0,0)}
+function route(){if(SQ)stopSay();const h=decodeURIComponent(location.hash.slice(1)).split('/');R={v:h[0]||'practice',a:h[1]||null};if(R.v!=='practice')custom=null;if(R.v!=='voc')VM=null;QZ=null;render();scrollTo(0,0)}
 addEventListener('hashchange',route);
+document.body.insertAdjacentHTML('beforeend','<div class="sqx" id="sqx" hidden><button id="sqp" aria-label="이전"><svg viewBox="0 0 24 24"><path d="M18 5v14L8 12zM5 5h2v14H5z"/></svg></button><button id="sqs" aria-label="멈춤"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><button id="sqn" aria-label="다음"><svg viewBox="0 0 24 24"><path d="M6 5v14l10-7zM17 5h2v14h-2z"/></svg></button><button id="sqrt" aria-label="속도">1×</button></div>');
+$('sqp').onclick=()=>SQ&&sqPlay(SQ.i-1);$('sqn').onclick=()=>SQ&&sqPlay(SQ.i+1);$('sqs').onclick=()=>stopSay();
+$('sqrt').onclick=()=>{SQR={1:.8,.8:1.2,1.2:1}[SQR];$('sqrt').textContent=SQR+'×';if(SQ)SQ.a.defaultPlaybackRate=SQ.a.playbackRate=SQR};
 app.addEventListener('click',e=>{const sm=e.target.closest('[data-same]');if(sm){e.preventDefault();sameBack=location.hash||'#practice';sameN=30;location.hash='#same/'+encodeURIComponent(sm.dataset.same);return}
-  const b=e.target.closest('[data-say]');if(b&&b.tagName!=='BUTTON'&&!getSelection().isCollapsed)return;if(b){e.preventDefault();e.stopPropagation();if(isPlaying()&&SAYT===b.dataset.say){stopSay();return}SAYT=b.dataset.say;speak(b.dataset.say);return}
+  const b=e.target.closest('[data-say]');if(b&&b.tagName!=='BUTTON'&&!getSelection().isCollapsed)return;if(b){e.preventDefault();e.stopPropagation();if(SQ){const j=sqL().indexOf(b);if(j===SQ.i){stopSay();return}if(j>=0){sqPlay(j);return}stopSay()}if(isPlaying()&&SAYT===b.dataset.say){stopSay();return}SAYT=b.dataset.say;speak(b.dataset.say);return}
   const s=e.target.closest('[data-star]');if(s){e.preventDefault();const k=s.dataset.star,on=!starOn(k);st.star[k]={on,en:s.dataset.en,ko:s.dataset.ko,t:Date.now()};const sc0=CI[s.dataset.src];if(sc0)st.star[k].src=[sc0.n,sc0.nk];save();s.classList.toggle('on',on);s.textContent=on?'★':'☆'}});
 const nw=t=>String(t||'').replace(/\s+/g,' ').trim(),nk0=t=>nw(t).toLowerCase().replace(/[.,!?]+$/,'');
 let PRS=null;const pairs=()=>{if(PRS)return PRS;PRS=[];const a=(e,k,w)=>{if(e&&k)PRS.push([nw(e),w?String(k).replace(/^「([^」]*)」[\s\S]*$/,'$1'):String(k)])};
