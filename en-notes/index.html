@@ -247,7 +247,7 @@ const pickV=()=>{try{const vs=speechSynthesis.getVoices();if(!vs.length)return;V
 try{pickV();speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){}
 let AU=new Map(),AEL=null;const AUB='au/';
 const auK=t=>{t=String(t).replace(/\s+/g,' ').trim();let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)+t.length.toString(36)};
-const ttsS=t=>{try{if(!VO)pickV();const u=new SpeechSynthesisUtterance(t);if(VO){u.voice=VO;u.lang=VO.lang}else u.lang='en-US';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const ttsS=()=>{};
 const AUG=/github\.io$/.test(location.hostname),AUP={},AUC={};
 const auPack=n=>AUP[n]||(AUP[n]=fetch('au/p/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete AUP[n];throw e}));
 const auPre=t=>{try{const n=AU.get(auK(t));if(n&&!AUG)auPack(n).catch(()=>{})}catch(e){}};
@@ -260,7 +260,8 @@ const qSay=t=>{t=String(t||'');if(!HG.test(t))return t;const s0=t.replace(/\([^)
   const s=best.join(' '),n=best.filter(w=>/[A-Za-z]/.test(w)).length;return n>=3&&/[.?!]$/.test(s)&&!/(\.\.\.|…)$/.test(s)?s:''};
 const speak=t=>{SAYT=t;const k=auK(t),n=AU.get(k);if(!n)return ttsS(t);if(AUG)return auPlay(AUB+k+'.mp3',t);
   if(AUC[k])return auPlay(AUC[k],t);auPack(n).then(m=>{if(!m[k])return ttsS(t);const b=atob(m[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);AUC[k]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}));auPlay(AUC[k],t)}).catch(()=>ttsS(t))};
-const sayB=t=>`<button class="say" data-say="${esc(t)}">듣기</button>`;
+const hasA=t=>!AU.size||!!AU.get(auK(t));
+const sayB=t=>!hasA(t)?'':`<button class="say" data-say="${esc(t)}">듣기</button>`;
 
 /* ---------- 기록 (이 기기 + Claude 계정) ---------- */
 const DAY=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
@@ -387,7 +388,7 @@ const nwC={};function natH(c){if(nwC[c.id])return nwC[c.id];
   return nwC[c.id]=out}
 const qxH=c=>{const q=D.qx&&D.qx[c.c];if(!q)return '';return `<details class="qx"><summary>${esc(q[0])}</summary>${q[1]&&q[1].length?`<div class="xp">${q[1].map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${brk(esc(p[1]))}</div></div>`).join('')}</div>`:''}</details>`};
 const posH=c=>{const L=(LI[c.l]||{}).cards||[],i=L.indexOf(c);return i<0?'':`<span class="pos">${i+1}/${L.length}</span>`};
-const qHead=(c,date,tg)=>{const q=qSay(c.c);return `<div class="qh"><div class="qq"><div class="qe">${q?`<span class="qs" role="button" tabindex="0" data-say="${esc(q)}">${esc(c.c)}</span>`:esc(c.c)}</div>${qxH(c)}</div><div class="qm"><span class="qd">${date?`<i class="td ${(LI[c.l]||{}).tc||'uk'}"></i>${esc(date)} `:''}${posH(c)}</span>${tg||''}</div></div>`};
+const qHead=(c,date,tg)=>{const q=qSay(c.c);return `<div class="qh"><div class="qq"><div class="qe">${q&&hasA(q)?`<span class="qs" role="button" tabindex="0" data-say="${esc(q)}">${esc(c.c)}</span>`:esc(c.c)}</div>${qxH(c)}</div><div class="qm"><span class="qd">${date?`<i class="td ${(LI[c.l]||{}).tc||'uk'}"></i>${esc(date)} `:''}${posH(c)}</span>${tg||''}</div></div>`};
 const addTry=id=>{const t=(P.tx||'').trim();if(!t)return;st.tries=st.tries||{};const a=st.tries[id]||(st.tries[id]=[]);if(a.length&&a[a.length-1].s===t)return;a.push({t:Date.now(),s:t});save()};
 const triesH=(id,skipLast)=>{const a=((st.tries||{})[id]||[]).slice(0,skipLast?-1:undefined);if(!a.length)return '';const f=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
   return `<details class="tries"><summary>✎ ${a.length}</summary>${a.map(x=>`<div class="tr"><span class="d">${f(x.t)}</span><span>${esc(x.s)}</span></div>`).join('')}</details>`};
