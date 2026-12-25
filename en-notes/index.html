@@ -139,6 +139,17 @@ svg.ch{width:100%;height:auto;display:block;color:var(--mu)}
 .same button{border:1px solid var(--ln);background:var(--card);border-radius:999px;min-height:34px;padding:0 12px;font-size:13.5px;color:var(--ac);font-weight:600}
 .mini{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:8px 0}.mini .d{font-size:12px;color:var(--mu)}.mini .n{font-weight:700;color:var(--ac)}
 .li{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:6px 0}
+.tl{display:grid;grid-template-columns:repeat(var(--n),1fr);align-items:center;height:22px;margin-bottom:6px}
+.tl span{text-align:center;font-size:12px;line-height:1;white-space:nowrap}.tl .x{color:var(--bad);font-weight:700;font-size:15px}.tl .o{color:var(--good);font-size:11px}.tl .e{color:var(--ln);font-size:16px}
+.tl.ax{height:auto;margin-top:4px}.tl.ax span{font-size:11.5px;color:var(--mu);text-align:left;overflow:visible}
+.tlh{font-size:14px;font-weight:600;margin-top:8px}.gh{font-size:13px;color:var(--mu);font-weight:700;margin:14px 0 2px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin:4px 0 6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.dv{display:grid;grid-template-columns:92px 1fr 62px;align-items:center;gap:8px;font-size:13.5px;margin:7px 0}
+.dv .tr{position:relative;height:14px}.dv .tr::before{content:'';position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--mu);opacity:.5}
+.dv .tr i{position:absolute;top:0;height:14px;border-radius:4px}.dv .v{text-align:right;font-variant-numeric:tabular-nums}
+.dnt{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.dnt svg{width:150px;height:150px;flex:none}.dnt .lgv{flex:1;min-width:170px}
+.dnt .lgv div{display:flex;align-items:center;font-size:13.5px;margin:5px 0}.dnt .lgv i{width:10px;height:10px;border-radius:3px;margin-right:8px;flex:none}.dnt .lgv span{margin-left:auto;font-variant-numeric:tabular-nums;padding-left:10px}
+:root{--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c0:light-dark(#b8c2cc,#4a5a6a)}
 </style>
 </head>
 <body>
@@ -478,8 +489,25 @@ function vGrowth(){const last=LS[LS.length-1],pv=LS[LS.length-2],t=DAY();
   const memo=Object.values(st.c).filter(x=>x.b>=2).length,days=Object.keys(st.log).length;
   let h=`<div class="card"><div class="sm mu">10단어당 교정 (낮을수록 정확)</div><div style="font-size:26px;font-weight:700">${last.stat.e10.toFixed(2)} <span class="sm ${last.stat.e10<=pv.stat.e10?'up':'dn'}">${dl(last.stat.e10-pv.stat.e10)} 지난 수업 대비</span></div>${chart(190)}</div>
   <div class="mets"><div class="met"><div class="l">오늘 연습</div><div class="v">${st.log[t]||0}</div></div><div class="met"><div class="l">외운 문장</div><div class="v">${memo}</div></div><div class="met"><div class="l">연습한 날</div><div class="v">${days}</div></div></div>
-  <h3>좋아진 점</h3>`+D.grow.slice().reverse().map(g=>`<div class="card"><div style="font-weight:700">${esc(g.h)}</div><div class="sm" style="margin-top:2px">${rich(g.p)}</div></div>`).join('');
+`+fixH()+shiftH()+donutH();
   app.innerHTML=h}
+const md=l=>+l.id.slice(0,2)+'/'+ +l.id.slice(2,4);
+function errShare(ids){const S=new Set(ids),c={};let n=0;D.cards.forEach(x=>{if(!S.has(x.l)||x.sm||isAsr(x))return;ERRT(x).forEach(t=>{c[t]=(c[t]||0)+1;n++})});const o={};for(const t in c)o[t]=c[t]*100/n;return o}
+function fixH(){if(!D.fix)return'';const n=LS.length;let pm=0;
+  const ax=`<div class="tl ax" style="--n:${n}">${LS.map(l=>{const s=l.mo!==pm?(pm=l.mo,l.mo+'월'):'';return`<span>${s}</span>`}).join('')}</div>`;
+  const row=f=>`<div class="tlh">${esc(f.h)}</div><div class="tl" style="--n:${n}">${LS.map((l,i)=>{const b=f.b[i]||0,g=f.g[i]||0,t=md(l)+(b?` 틀림 ${b}`:'')+(g?` 맞게 ${g}`:'');return`<span title="${t}">${b?'<b class="x">×</b>':''}${g?'<b class="o">●</b>':''}${!b&&!g?'<b class="e">·</b>':''}</span>`}).join('')}</div>`;
+  return `<h3>문법 변화</h3><div class="card"><div class="lg"><span><b class="x" style="color:var(--bad)">×</b> 틀림</span><span><b style="color:var(--good);font-size:11px">●</b> 맞게 씀</span></div>
+  <div class="gh">고친 실수</div>${D.fix.filter(f=>!f.s).map(row).join('')}<div class="gh">아직 반복</div>${D.fix.filter(f=>f.s).map(row).join('')}${ax}</div>`}
+function shiftH(){const A=LS.slice(0,6),B=LS.slice(-3),e=errShare(A.map(l=>l.id)),r=errShare(B.map(l=>l.id));
+  const ts=Object.keys(D.tags).filter(t=>!NOT.has(t)&&Math.max(e[t]||0,r[t]||0)>=2).map(t=>[t,(r[t]||0)-(e[t]||0)]).sort((a,b)=>a[1]-b[1]);
+  const mx=Math.max(...ts.map(x=>Math.abs(x[1])),1);
+  return `<h3>실수 비중 변화</h3><div class="card"><div class="sm mu">${md(A[0])}~${md(A[A.length-1])} → ${md(B[0])}~${md(B[B.length-1])}</div><div class="lg"><span><i style="background:var(--c1)"></i>줄어듦</span><span><i style="background:var(--c2)"></i>늘어남</span></div>
+  ${ts.map(([t,v])=>{const w=(Math.abs(v)/mx*50).toFixed(1);return`<div class="dv" title="${esc(D.tags[t])} ${(e[t]||0).toFixed(1)}% → ${(r[t]||0).toFixed(1)}%"><span>${esc(D.tags[t])}</span><span class="tr"><i style="${v<0?`right:50%;background:var(--c1)`:`left:50%;background:var(--c2)`};width:${w}%"></i></span><span class="v">${Math.abs(v)<.05?'':v>0?'+':'−'}${Math.abs(v).toFixed(1)}%p</span></div>`}).join('')}</div>`}
+function donutH(){const B=LS.slice(-3),r=errShare(B.map(l=>l.id));const ts=Object.keys(r).sort((a,b)=>r[b]-r[a]);
+  const top=ts.slice(0,5).map((t,i)=>[D.tags[t],r[t],`var(--c${i+1})`]),rest=ts.slice(5).reduce((a,t)=>a+r[t],0);if(rest>0)top.push(['기타',rest,'var(--c0)']);
+  const R=54,C=2*Math.PI*R;let off=0;
+  const segs=top.map(([n,v,c])=>{const len=v/100*C,g=Math.min(2,len/2),sg=`<circle r="${R}" cx="75" cy="75" fill="none" stroke="${c}" stroke-width="22" stroke-dasharray="${(len-g).toFixed(2)} ${(C-len+g).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 75 75)"><title>${esc(n)} ${v.toFixed(1)}%</title></circle>`;off+=len;return sg}).join('');
+  return `<h3>최근 실수 구성</h3><div class="card"><div class="sm mu">${md(B[0])}~${md(B[B.length-1])}</div><div class="dnt"><svg viewBox="0 0 150 150" role="img" aria-label="최근 실수 구성">${segs}</svg><div class="lgv">${top.map(([n,v,c])=>`<div><i style="background:${c}"></i>${esc(n)}<span>${Math.round(v)}%</span></div>`).join('')}</div></div></div>`}
 
 /* ---------- 길 ---------- */
 let R={v:'practice'};
