@@ -1,0 +1,5 @@
+__pycache__/
+build/out.html
+build/toc.json
+fonts/*.ttf
+!fonts/TenaraiJitsuyo.ttf

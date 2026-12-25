@@ -1,0 +1,3 @@
+// 세로로 무너진 짧은 글(너무 좁아 한 글자씩 줄바꿈)을 찾는다
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+process.argv[2]);
+console.log((await p.evaluate(()=>{const o=[];for(const e of document.querySelectorAll('.page span,.page div,.page td,.page p,.page a')){if(e.closest('.c,.tate,rt,svg')||getComputedStyle(e).writingMode!='horizontal-tb')continue;const t=(e.childNodes.length==1&&e.firstChild.nodeType==3)?e.textContent.trim():'';if(t.length<2)continue;const r=e.getBoundingClientRect(),f=parseFloat(getComputedStyle(e).fontSize);if(r.width<f*2.4&&r.height>f*2.4)o.push(e.closest('.page').id+' '+e.className+' '+t.slice(0,20))}return o})).join('\n'));await b.close()})()
