@@ -88,7 +88,8 @@ details.fx>summary::after{content:"＋";font-weight:400}details.fx[open]>summary
 ul.why{margin:6px 0;padding-left:18px;font-size:14.5px}ul.why li{margin:3px 0}
 .pair{padding:5px 0}.pair .t{font-weight:600}.pair .m{font-size:14px;color:var(--mu)}
 .star{border:0;background:none;color:var(--mu);font-size:22px;line-height:1;min-height:36px;min-width:36px;padding:0;margin-top:4px}
-.star.on{color:var(--ac);font-weight:700}
+.star.on{color:#f5b400;font-weight:700}
+.star.s{font-size:18px;min-height:28px;min-width:28px;margin:0 0 0 4px;vertical-align:-2px}
 
 /* 연습 */
 .stud .q{font-size:23px;font-weight:700;line-height:1.4;margin:6px 0 16px}
@@ -227,6 +228,8 @@ function mark(id,ok){const t=DAY(),o=st.c[id]||{b:0,n:0},b=ok?Math.min((o.b||0)+
 /* ---------- 문장 카드 (수업별) ---------- */
 const starOn=k=>st.star[k]&&st.star[k].on;
 const starB=(k,en,ko)=>`<button class="star${starOn(k)?' on':''}" data-star="${esc(k)}" data-en="${esc(en)}" data-ko="${esc(ko)}" aria-label="외울 표현에 저장">${starOn(k)?'★':'☆'}</button>`;
+const xk=t=>'x:'+String(t).toLowerCase().replace(/\s+/g,' ').trim();
+const starS=(en,ko)=>{const k=xk(en);return `<button class="star s${starOn(k)?' on':''}" data-star="${esc(k)}" data-en="${esc(en)}" data-ko="${esc(ko)}" aria-label="외울 표현에 저장">${starOn(k)?'★':'☆'}</button>`};
 const nxp=c=>c.nx&&c.nx.length?`<div class="lab">표현 풀이</div>`+c.nx.map(p=>`<div class="pt"><div class="k">${esc(p[0])}</div><div class="v">${esc(p[1])}</div></div>`).join(''):'';
 function fixBox(c){const ok=isOk(c),asr=isAsr(c);let h='';
   if(asr)return `<details class="fx"><summary>녹취 보기</summary><p class="said">${esc(c.o)}</p>${(c.e||[]).map(t=>`<p class="sm">${rich(t)}</p>`).join('')}</details>`;
@@ -240,16 +243,16 @@ function fixBox(c){const ok=isOk(c),asr=isAsr(c);let h='';
   if(!h)return '';
   return `<details class="fx"><summary>${ok?'해설 보기':'고친 문장 · 해설 보기'}</summary>${h}</details>`}
 function tail(c){const ok=isOk(c),asr=isAsr(c);let h='';
-  if(c.nx&&c.nx.length)h+=`<div class="xp">${c.nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}</div><div class="v">${esc(p[1])}</div></div>`).join('')}</div>`;
+  if(c.nx&&c.nx.length)h+=`<div class="xp">${c.nx.map(p=>`<div class="xi"><div class="k">${esc(p[0])}${starS(p[0],p[1])}</div><div class="v">${esc(p[1])}</div></div>`).join('')}</div>`;
   if(asr)return h+fixBox(c);
   if(!ok){const why=(c.e&&c.e.length)?c.e:(c.nt||[]).map(p=>`<b>${p[0]}</b> ${p[1]}`);
-    h+=`<div class="mk"><div class="said">${c.od?rich(c.od):esc(c.o)}</div><div class="ar" aria-hidden="true">↓</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}</div>${why.length?`<ul class="why">${why.map(t=>`<li>${rich(t)}</li>`).join('')}</ul>`:''}${c.w?`<div class="tip">${rich(c.w)}</div>`:''}${sameRow(c)}</div>`}
+    h+=`<div class="mk"><div class="said">${c.od?rich(c.od):esc(c.o)}</div><div class="ar" aria-hidden="true">↓</div><div class="fixd">${c.fd?rich(c.fd):esc(c.f)}${sayB(c.f)}${starS(c.f,c.nk)}</div>${why.length?`<ul class="why">${why.map(t=>`<li>${rich(t)}</li>`).join('')}</ul>`:''}${c.w?`<div class="tip">${rich(c.w)}</div>`:''}${sameRow(c)}</div>`}
   else{if(c.w)h+=`<div class="tip">${rich(c.w)}</div>`;h+=sameRow(c)}
   let x='';
   if(ok&&(c.sm||c.o!==c.f))x+=`<p class="said" style="margin:2px 0 6px">내가 한 말 · ${esc(c.o)}</p>`;
-  if(c.k&&c.k.length)x+=`<div class="lab">통째로 외우기</div>`+c.k.map(p=>`<div class="pair"><div class="t">${esc(p[0])}${sayB(p[0])}</div><div class="m">${esc(p[1])}</div></div>`).join('');
-  if(c.v&&c.v.length)x+=`<div class="lab">바꿔 말하기</div>`+c.v.map(p=>`<div class="pair"><div class="t">${esc(p[0])}${sayB(p[0])}</div><div class="m">${esc(p[1])}</div></div>`).join('');
-  if(c.u)x+=`<p class="sm mu">쓰는 상황 · ${esc(c.u)}</p>`;
+  if(c.k&&c.k.length)x+=c.k.map(p=>`<div class="pair"><div class="t">${esc(p[0])}${sayB(p[0])}${starS(p[0],p[1])}</div><div class="m">${esc(p[1])}</div></div>`).join('');
+  if(c.v&&c.v.length)x+=c.v.map(p=>`<div class="pair"><div class="t">${esc(p[0])}${sayB(p[0])}${starS(p[0],p[1])}</div><div class="m">${esc(p[1])}</div></div>`).join('');
+  if(c.u)x+=`<p class="sm mu">${esc(c.u)}</p>`;
   if(x)h+=`<details class="fx"><summary>더 연습하기</summary>${x}</details>`;
   return h}
 function sc(c,showLes){
@@ -318,7 +321,7 @@ function vLessons(){
       if(f==='fix')c=c.filter(x=>!isOk(x)&&!isAsr(x));if(f==='ok')c=c.filter(isOk);h+=c.map(x=>sc(x)).join('')}
     if(tb==='talk'){const txs=new Set((l.tx||[]).map(t=>t[0].toLowerCase()));
       h+=l.talk.map(t=>{if(t[0]==='v')return `<div class="tk v"><div class="bb">${esc(t[1])}</div></div>`;
-        if(t[0]==='t'){const x=t[3]||{};return `<div class="tk t"><div class="bb"><div class="who">선생님</div><div class="en">${esc(x.e||t[1])}${sayB(x.e||t[1])}</div>${x.k?`<div class="kr">${esc(x.k)}</div>`:''}${x.x&&x.x.length?`<div class="ex">${x.x.map(p=>`<div><b>${esc(p[0])}</b> ${esc(p[1])}</div>`).join('')}</div>`:''}</div></div>`}
+        if(t[0]==='t'){const x=t[3]||{};return `<div class="tk t"><div class="bb"><div class="who">선생님</div><div class="en">${esc(x.e||t[1])}${sayB(x.e||t[1])}</div>${x.k?`<div class="kr">${esc(x.k)}</div>`:''}${x.x&&x.x.length?`<div class="ex">${x.x.map(p=>`<div><b>${esc(p[0])}</b>${starS(p[0],p[1])} ${esc(p[1])}</div>`).join('')}</div>`:''}</div></div>`}
         const nat=t[2].map(i=>l.cards[i]).filter(Boolean).map(c=>esc(c.n)).join(' ');
         return `<div class="tk m"><div class="bb"><div class="who">나</div>${esc(t[1])}${nat?`<div class="nt">→ ${nat}</div>`:''}</div></div>`}).join('');
       if(l.tx)h+=`<p class="sm mu" style="text-align:center;margin-top:16px">이 수업 선생님 표현 ${l.tx.length}개는 <a href="#phr" style="color:var(--ac);font-weight:700">외울 표현</a>에 내 예문과 함께 있어요.</p>`}
@@ -333,7 +336,7 @@ function vLessons(){
   if($('apgo'))$('apgo').onclick=()=>{P={mode:'all',les:'all',i:0,shown:false};custom=l.ap.flatMap(a=>a.s.map(p=>'a:'+p[0]));location.hash='#practice'};
   hookHide()}
 let hideEn=false,custom=null;
-const apRow=p=>`<div class="pair${hideEn?' hid':''}" data-rv><div class="t">${esc(p[0])}${sayB(p[0])}</div><div class="m">${esc(p[1])}</div></div>`;
+const apRow=p=>`<div class="pair${hideEn?' hid':''}" data-rv><div class="t">${esc(p[0])}${sayB(p[0])}${starS(p[0],p[1])}</div><div class="m">${esc(p[1])}</div></div>`;
 function hookHide(){if($('hen'))$('hen').onclick=()=>{hideEn=!hideEn;render(1)};
   app.querySelectorAll('[data-rv]').forEach(e=>e.addEventListener('click',ev=>{if(e.classList.contains('hid')&&!ev.target.closest('[data-say]'))e.classList.remove('hid')}))}
 
