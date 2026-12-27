@@ -1,0 +1,11 @@
+fonttools
+brotli
+pymupdf
+SudachiPy
+sudachidict-core
+# 음성을 다시 만들 때만 (ffmpeg도 필요)
+pyopenjtalk-plus
+numpy
+# 원자료에서 data/*.json을 다시 뽑을 때만
+jamdict
+jamdict-data
