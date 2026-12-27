@@ -255,10 +255,11 @@ details.wy[open]>summary{background:var(--ac)}
 .n2{font-size:14.5px;line-height:1.55;margin-top:4px}
 .cq{display:flex;width:100%;justify-content:space-between;gap:10px;align-items:center;text-align:left;border:0;border-top:1px solid var(--ln);background:none;color:var(--ink);font-size:16px;font-weight:600;padding:13px 16px;min-height:48px}.cq:first-child{border-top:0}.cq em{font-style:normal;font-weight:500;color:var(--mu);font-size:14px;white-space:nowrap}
 @media(max-width:560px){.tdy{grid-template-columns:1fr 1fr}}
+.vq{float:right;display:flex;align-items:center;gap:2px;font-size:13px;margin:-4px 0 0 10px}.vq span{opacity:.88;margin-right:4px}.vq button{border:0;background:none;color:#fff;font:inherit;font-weight:600;min-height:34px;padding:0 11px;border-radius:9px;opacity:.8}.vq button[aria-pressed=true]{background:#fff;color:#2a5ea8;opacity:1}
 </style>
 </head>
 <body>
-<header><div class="in"><h1>영어 회화 교정 노트</h1><p id="sum">불러오는 중…</p>
+<header><div class="in"><div class="vq" id="vq" role="group" aria-label="질문 발음"><span>질문</span><button data-vq="us">미국</button><button data-vq="gb">영국</button></div><h1>영어 회화 교정 노트</h1><p id="sum">불러오는 중…</p>
 <nav id="nav" aria-label="메뉴">
 <a href="#practice" data-t="practice">말하기 연습</a><a href="#lis" data-t="lis">듣기</a><a href="#say" data-t="say">1분 말하기</a><a href="#voc" data-t="voc">암기</a><a href="#iv" data-t="iv">면접</a><a href="#lessons" data-t="lessons">수업별</a><a href="#weak" data-t="weak">문제별</a><a href="#pron" data-t="pron">발음</a><a href="#phr" data-t="phr">외울 표현</a><a href="#growth" data-t="growth">성장 기록</a>
 </nav></div></header>
@@ -277,12 +278,13 @@ let VO=null;const vScore=v=>{const n=v.name||'',l=(v.lang||'').replace('_','-');
   return s};
 const pickV=()=>{try{const vs=speechSynthesis.getVoices();if(!vs.length)return;VO=vs.slice().sort((a,b)=>vScore(b)-vScore(a))[0];if(vScore(VO)<0)VO=null}catch(e){}};
 try{pickV();speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){}
-let AU=new Map(),AEL=null,RT=1;const AUB='au/';
+let AU=new Map(),US=new Set(),VQ='gb',AEL=null,RT=1;const AUB='au/';try{if(localStorage.getItem('en-vq')==='us')VQ='us'}catch(e){}
+const auF=k=>{const u=VQ==='us'&&US.has(k);return {f:u?k+'.u':k,n:(u?'u_':'')+AU.get(k)}};
 const auK=t=>{t=String(t).replace(/\s+/g,' ').trim();let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)+t.length.toString(36)};
 const ttsS=()=>{};
 const AUG=/github\.io$/.test(location.hostname),AUP={},AUC={};
 const auPack=n=>AUP[n]||(AUP[n]=fetch('au/p/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete AUP[n];throw e}));
-const auPre=t=>{try{const n=AU.get(auK(t));if(n&&!AUG)auPack(n).catch(()=>{})}catch(e){}};
+const auPre=t=>{try{const k=auK(t);if(AU.get(k)&&!AUG)auPack(auF(k).n).catch(()=>{})}catch(e){}};
 const auPlay=(src,t)=>{try{speechSynthesis.cancel()}catch(e){}try{if(AEL)AEL.pause();AEL=new Audio(src);AEL.defaultPlaybackRate=AEL.playbackRate=RT;AEL.onerror=()=>ttsS(t);const pr=AEL.play();if(pr&&pr.catch)pr.catch(()=>ttsS(t))}catch(e){ttsS(t)}};
 let SAYT='',SQ=null,SQR=1,SQP={};const isPlaying=()=>{try{return (AEL&&!AEL.paused&&!AEL.ended)||speechSynthesis.speaking}catch(e){return false}};
 const stopSay=()=>{if(SQ)sqEnd();try{if(AEL)AEL.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
@@ -290,10 +292,10 @@ const HG=/[\uac00-\ud7a3\u3131-\u318e]/;
 const qSay=t=>{t=String(t||'');if(!HG.test(t))return t;const s0=t.replace(/\([^)]*\)/g,m=>HG.test(m)?' ':m);
   const tk=s0.split(/\s+/).filter(Boolean).concat(['가']);let best=[],cur=[];for(const w of tk){if(HG.test(w)){if(cur.length>best.length)best=cur;cur=[]}else cur.push(w)}
   const s=best.join(' '),n=best.filter(w=>/[A-Za-z]/.test(w)).length;return n>=3&&/[.?!]$/.test(s)&&!/(\.\.\.|…)$/.test(s)?s:''};
-const speak=(t,r)=>{RT=r||1;SAYT=t;const k=auK(t),n=AU.get(k);if(!n)return ttsS(t);if(AUG)return auPlay(AUB+k+'.mp3',t);
-  if(AUC[k])return auPlay(AUC[k],t);auPack(n).then(m=>{if(!m[k])return ttsS(t);const b=atob(m[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);AUC[k]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}));auPlay(AUC[k],t)}).catch(()=>ttsS(t))};
-const auSrc=t=>{const k=auK(t),n=AU.get(k);if(!n)return Promise.reject();if(AUG)return Promise.resolve(AUB+k+'.mp3');if(AUC[k])return Promise.resolve(AUC[k]);
-  return auPack(n).then(m=>{if(!m[k])throw 0;const b=atob(m[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return AUC[k]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}))})};
+const speak=(t,r)=>{RT=r||1;SAYT=t;const k=auK(t);if(!AU.get(k))return ttsS(t);const {f,n}=auF(k);if(AUG)return auPlay(AUB+f+'.mp3',t);
+  if(AUC[f])return auPlay(AUC[f],t);auPack(n).then(m=>{if(!m[k])return ttsS(t);const b=atob(m[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);AUC[f]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}));if(SAYT===t)auPlay(AUC[f],t)}).catch(()=>ttsS(t))};
+const auSrc=t=>{const k=auK(t);if(!AU.get(k))return Promise.reject();const {f,n}=auF(k);if(AUG)return Promise.resolve(AUB+f+'.mp3');if(AUC[f])return Promise.resolve(AUC[f]);
+  return auPack(n).then(m=>{if(!m[k])throw 0;const b=atob(m[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return AUC[f]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}))})};
 const sqL=()=>[...app.querySelectorAll('[data-say]')].filter(e=>{if(!e.offsetParent)return false;const fx=e.closest('.fixd'),cd=fx&&fx.closest('.card');if(cd&&cd.querySelector('.nat [data-say]'))return false;for(let p=e,d;(d=p.parentElement&&p.parentElement.closest('details'));p=d)if(!d.open){const m=e.closest('summary');if(!m||m.parentElement!==d)return false}return true});
 const sqMark=go=>{app.querySelectorAll('.npl').forEach(x=>x.classList.remove('npl'));if(!SQ)return;const L=sqL();let e=L[SQ.i];if(!e||e.dataset.say!==SQ.t){const j=L.findIndex(x=>x.dataset.say===SQ.t);if(j<0)return;SQ.i=j;e=L[j]}
   const c=e.closest('.tk .bb,.pair')||e.closest('.qq')||e.closest('.card')||e;c.classList.add('npl');if(go){const r=c.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-90)scrollBy({top:r.top-Math.max(90,innerHeight*.28),behavior:'smooth'})}};
@@ -302,8 +304,8 @@ function sqPlay(i){if(!SQ)return;clearTimeout(SQ.w);const L=sqL();if(i>=L.length
   auSrc(t).then(u=>{if(SQ!==S||S.t!==t)return;if(AEL&&AEL!==S.a)AEL.pause();AEL=S.a;S.a.src=u;S.a.defaultPlaybackRate=S.a.playbackRate=SQR;S.a.onended=()=>nx(SQG?(S.a.duration||2)*1300/SQR+500:650/SQR);S.a.ontimeupdate=S.a.onloadedmetadata=null;S.a.onerror=()=>nx(200);const p=S.a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'&&SQ===S)stopSay()});if(L[i+1]){auPre(L[i+1].dataset.say)}},()=>nx(100))}
 /* 폰: 목록 전체를 한 파일로 이어 붙인다(48kbps·24kHz라 144바이트가 한 프레임, 0.024초) */
 let SQG=0;const FB=144,FS=.024,frm=b=>{let i=0;if(b[0]===73&&b[1]===68&&b[2]===51)i=10+(b[6]<<21|b[7]<<14|b[8]<<7|b[9]);while(i<b.length-1&&!(b[i]===255&&(b[i+1]&224)===224))i++;const h=String.fromCharCode(...b.slice(i,i+40));if(/Xing|Info/.test(h))i+=3*[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160][b[i+2]>>4];const n=Math.floor((b.length-i)/FB);for(let k=0;k<n;k++)if(b[i+k*FB]!==255)throw 0;return b.slice(i,i+n*FB)};
-async function sqJoin(S){const tx=sqL().map(e=>e.dataset.say),B=[];let q=0;await Promise.all([0,1,2,3,4,5].map(async()=>{while(q<tx.length){const j=q++;if(SQ!==S)throw 0;const r=await fetch(await auSrc(tx[j]));if(!r.ok)throw 0;B[j]=frm(new Uint8Array(await r.arrayBuffer()))}}));
-  if(SQ===S){S.B=B;S.tx=tx;sqMix(S)}}
+async function sqJoin(S){const vq=VQ,tx=sqL().map(e=>e.dataset.say),B=[];let q=0;await Promise.all([0,1,2,3,4,5].map(async()=>{while(q<tx.length){const j=q++;if(SQ!==S||VQ!==vq)throw 0;const r=await fetch(await auSrc(tx[j]));if(!r.ok)throw 0;B[j]=frm(new Uint8Array(await r.arrayBuffer()))}}));
+  if(SQ===S&&VQ===vq){S.B=B;S.tx=tx;sqMix(S)}}
 /* 따라 하기: 문장 길이의 1.3배만큼 쉰다 */
 function sqMix(S){const B=S.B,off=[],P=[];let n=0;B.forEach(b=>{const m=b.length/FB,g=SQG?Math.round(m*1.3)+21:27,z=new Uint8Array(FB*g);for(let k=0;k<g;k++)z.set(b.slice(0,4),k*FB);off.push(n*FS);P.push(b,z);n+=m+g});
   if(S.J)URL.revokeObjectURL(S.J.u);S.J={tx:S.tx,off,u:URL.createObjectURL(new Blob(P,{type:'audio/mpeg'}))}}
@@ -354,7 +356,7 @@ let D=null,LS=[],LI={},CI={},W=[],WI={},AP={},TX=[],WR=[];
 const WD=['일','월','화','수','목','금','토'];
 const TAGOF={art:0,prep:1,tense:3,form:4,comp:5,agree:6,order:8};
 const SH=['관사','전치사','복수형','시제','be동사·품사','비교급','수일치','감정 -ed/-ing','어순',"I don't think"],SHM={word:'단어 선택',habit:'말버릇',cond:'가정법',ans:'질문 의도'};
-function prep(d){D=d;LS=d.lessons;AU=new Map();Object.entries(d.au||{}).forEach(([n,ks])=>ks.forEach(k=>AU.set(k,n)));
+function prep(d){D=d;LS=d.lessons;AU=new Map();US=new Set(d.us||[]);Object.entries(d.au||{}).forEach(([n,ks])=>ks.forEach(k=>AU.set(k,n)));
   LS.forEach((l,i)=>{l.i=i;l.cards=[];LI[l.id]=l;const m=l.d.match(/(\d+)월 (\d+)일/);l.mo=+m[1];l.da=+m[2];l.dt=new Date(2026,l.mo-1,l.da);l.min=(l.m.match(/(\d+)분/)||[])[1];l.sh=l.mo+'/'+l.da});
   d.cards.forEach(c=>{CI[c.id]=c;if(LI[c.l])LI[c.l].cards.push(c)});
   W=d.gram.map((g,i)=>({key:'g'+i,i,h:g.h,s:SH[i]||g.h,n:g.n,g,subs:[],aps:[],tag:null}));
@@ -996,9 +998,12 @@ function route(){if(SQ)stopSay();const h=decodeURIComponent(location.hash.slice(
 addEventListener('hashchange',route);
 if(AUG)setTimeout(async()=>{try{const T=new Set(),c=navigator.connection;if(c&&c.saveData)return;const add=t=>{t=String(t||'');if(t&&AU.get(auK(t)))T.add(auK(t))};
   plan().ids.forEach(i=>{const c=CI[i];if(c){add(qSay(c.c));add(c.n);add(c.f)}});lqPlan().ids.forEach(k=>add(lqI()[k][0]));cqPlan().ids.forEach(k=>add(cqI()[k][7]));vPlan().ids.forEach(i=>{const c=VI[i]&&VI[i].c;if(c){add(c[0]);add(c[2])}});
-  const Q=[...T];await Promise.all([0,1,2].map(async()=>{while(Q.length){const k=Q.pop();try{await (await fetch(AUB+k+'.mp3')).arrayBuffer()}catch(e){}}}))}catch(e){}},6000);
+  const Q=[...T];await Promise.all([0,1,2].map(async()=>{while(Q.length){const k=Q.pop();try{await (await fetch(AUB+auF(k).f+'.mp3')).arrayBuffer()}catch(e){}}}))}catch(e){}},6000);
 document.body.insertAdjacentHTML('beforeend','<div class="sqx" id="sqx" hidden><button id="sqp" aria-label="이전"><svg viewBox="0 0 24 24"><path d="M18 5v14L8 12zM5 5h2v14H5z"/></svg></button><button id="sqs" aria-label="멈춤"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><button id="sqn" aria-label="다음"><svg viewBox="0 0 24 24"><path d="M6 5v14l10-7zM17 5h2v14h-2z"/></svg></button><button id="sqrt" aria-label="속도">1×</button><button id="sqg2" aria-pressed="false">따라 하기</button></div>');
 $('sqg2').onclick=()=>{SQG=SQG?0:1;$('sqg2').setAttribute('aria-pressed',!!SQG);const S=SQ;if(!S)return;if(S.B)sqMix(S);else if(S.J)S.J=null;sqPlay(S.i)};
+const vqS=()=>$('vq').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vq===VQ));vqS();
+$('vq').onclick=e=>{const b=e.target.closest('[data-vq]');if(!b||b.dataset.vq===VQ)return;VQ=b.dataset.vq;try{localStorage.setItem('en-vq',VQ)}catch(x){}vqS();const S=SQ;if(!S){stopSay();return}
+  const J=S.J;S.J=S.B=null;sqPlay(S.i);if(J)setTimeout(()=>URL.revokeObjectURL(J.u),4000);if(AUG)sqJoin(S).catch(()=>{})};
 $('sqp').onclick=()=>SQ&&sqPlay(SQ.i-1);$('sqn').onclick=()=>SQ&&sqPlay(SQ.i+1);$('sqs').onclick=()=>stopSay();
 $('sqrt').onclick=()=>{SQR={1:.8,.8:1.2,1.2:1}[SQR];$('sqrt').textContent=SQR+'×';if(SQ)SQ.a.defaultPlaybackRate=SQ.a.playbackRate=SQR};
 app.addEventListener('click',e=>{const sm=e.target.closest('[data-same]');if(sm){e.preventDefault();sameBack=location.hash||'#practice';sameN=30;location.hash='#same/'+encodeURIComponent(sm.dataset.same);return}
