@@ -282,8 +282,9 @@ let AU=new Map(),US=new Set(),VQ='gb',AEL=null,RT=1;const AUB='au/';try{if(local
 const auF=k=>{const u=VQ==='us'&&US.has(k);return {f:u?k+'.u':k,n:(u?'u_':'')+AU.get(k)}};
 const auK=t=>{t=String(t).replace(/\s+/g,' ').trim();let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)+t.length.toString(36)};
 const ttsS=()=>{};
+let AZ={};const auB=x=>{if(typeof x!=='string')return x;const b=atob(x),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 const AUG=/github\.io$/.test(location.hostname),AUP={},AUC={};
-const auPack=n=>AUP[n]||(AUP[n]=fetch('au/p/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete AUP[n];throw e}));
+const auPack=n=>AUP[n]||(AUP[n]=(AZ[n]?fetch('au/p/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const m={};let o=0;AZ[n][0].forEach((k,i)=>{m[k]=new Uint8Array(b,o,AZ[n][1][i]);o+=AZ[n][1][i]});if(o!==b.byteLength)throw 0;return m}):fetch('au/p/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()})).catch(e=>{delete AUP[n];throw e}));
 const auPre=t=>{try{const k=auK(t);if(AU.get(k)&&!AUG)auPack(auF(k).n).catch(()=>{})}catch(e){}};
 const auPlay=(src,t)=>{try{speechSynthesis.cancel()}catch(e){}try{if(AEL)AEL.pause();AEL=new Audio(src);AEL.defaultPlaybackRate=AEL.playbackRate=RT;AEL.onerror=()=>ttsS(t);const pr=AEL.play();if(pr&&pr.catch)pr.catch(()=>ttsS(t))}catch(e){ttsS(t)}};
 let SAYT='',SQ=null,SQR=1,SQP={};const isPlaying=()=>{try{return (AEL&&!AEL.paused&&!AEL.ended)||speechSynthesis.speaking}catch(e){return false}};
@@ -293,9 +294,9 @@ const qSay=t=>{t=String(t||'');if(!HG.test(t))return t;const s0=t.replace(/\([^)
   const tk=s0.split(/\s+/).filter(Boolean).concat(['가']);let best=[],cur=[];for(const w of tk){if(HG.test(w)){if(cur.length>best.length)best=cur;cur=[]}else cur.push(w)}
   const s=best.join(' '),n=best.filter(w=>/[A-Za-z]/.test(w)).length;return n>=3&&/[.?!]$/.test(s)&&!/(\.\.\.|…)$/.test(s)?s:''};
 const speak=(t,r)=>{RT=r||1;SAYT=t;const k=auK(t);if(!AU.get(k))return ttsS(t);const {f,n}=auF(k);if(AUG)return auPlay(AUB+f+'.mp3',t);
-  if(AUC[f])return auPlay(AUC[f],t);auPack(n).then(m=>{if(!m[k])return ttsS(t);const b=atob(m[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);AUC[f]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}));if(SAYT===t)auPlay(AUC[f],t)}).catch(()=>ttsS(t))};
+  if(AUC[f])return auPlay(AUC[f],t);auPack(n).then(m=>{if(!m[k])return ttsS(t);const a=auB(m[k]);AUC[f]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}));if(SAYT===t)auPlay(AUC[f],t)}).catch(()=>ttsS(t))};
 const auSrc=t=>{const k=auK(t);if(!AU.get(k))return Promise.reject();const {f,n}=auF(k);if(AUG)return Promise.resolve(AUB+f+'.mp3');if(AUC[f])return Promise.resolve(AUC[f]);
-  return auPack(n).then(m=>{if(!m[k])throw 0;const b=atob(m[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return AUC[f]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}))})};
+  return auPack(n).then(m=>{if(!m[k])throw 0;const a=auB(m[k]);return AUC[f]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}))})};
 const sqL=()=>[...app.querySelectorAll('[data-say]')].filter(e=>{if(!e.offsetParent)return false;const fx=e.closest('.fixd'),cd=fx&&fx.closest('.card');if(cd&&cd.querySelector('.nat [data-say]'))return false;for(let p=e,d;(d=p.parentElement&&p.parentElement.closest('details'));p=d)if(!d.open){const m=e.closest('summary');if(!m||m.parentElement!==d)return false}return true});
 const sqMark=go=>{app.querySelectorAll('.npl').forEach(x=>x.classList.remove('npl'));if(!SQ)return;const L=sqL();let e=L[SQ.i];if(!e||e.dataset.say!==SQ.t){const j=L.findIndex(x=>x.dataset.say===SQ.t);if(j<0)return;SQ.i=j;e=L[j]}
   const c=e.closest('.tk .bb,.pair')||e.closest('.qq')||e.closest('.card')||e;c.classList.add('npl');if(go){const r=c.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-90)scrollBy({top:r.top-Math.max(90,innerHeight*.28),behavior:'smooth'})}};
@@ -356,7 +357,7 @@ let D=null,LS=[],LI={},CI={},W=[],WI={},AP={},TX=[],WR=[];
 const WD=['일','월','화','수','목','금','토'];
 const TAGOF={art:0,prep:1,tense:3,form:4,comp:5,agree:6,order:8};
 const SH=['관사','전치사','복수형','시제','be동사·품사','비교급','수일치','감정 -ed/-ing','어순',"I don't think"],SHM={word:'단어 선택',habit:'말버릇',cond:'가정법',ans:'질문 의도'};
-function prep(d){D=d;LS=d.lessons;AU=new Map();US=new Set(d.us||[]);Object.entries(d.au||{}).forEach(([n,ks])=>ks.forEach(k=>AU.set(k,n)));
+function prep(d){D=d;LS=d.lessons;AU=new Map();US=new Set(d.us||[]);AZ={};Object.entries(d.az||{}).forEach(([n,z])=>{AZ[n]=[n.startsWith('u_')?(d.au[n.slice(2)]||[]).filter(k=>US.has(k)):d.au[n],z]});Object.entries(d.au||{}).forEach(([n,ks])=>ks.forEach(k=>AU.set(k,n)));
   LS.forEach((l,i)=>{l.i=i;l.cards=[];LI[l.id]=l;const m=l.d.match(/(\d+)월 (\d+)일/);l.mo=+m[1];l.da=+m[2];l.dt=new Date(2026,l.mo-1,l.da);l.min=(l.m.match(/(\d+)분/)||[])[1];l.sh=l.mo+'/'+l.da});
   d.cards.forEach(c=>{CI[c.id]=c;if(LI[c.l])LI[c.l].cards.push(c)});
   W=d.gram.map((g,i)=>({key:'g'+i,i,h:g.h,s:SH[i]||g.h,n:g.n,g,subs:[],aps:[],tag:null}));
