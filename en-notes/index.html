@@ -710,7 +710,7 @@ function chart(H){const vs=LS.map(l=>l.stat.e10),mn=Math.min(...vs)-.15,mx=Math.
   return `<svg class="ch" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="수업별 10단어당 교정 수"><polyline points="${vs.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--ac)" stroke-width="2.4" stroke-linejoin="round"/>${vs.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===vs.length-1?5:3}" fill="var(--ac)"><title>${esc(LS[i].d)} ${v.toFixed(2)}</title></circle>`).join('')}${lab}</svg>`}
 function vGrowth(){const last=LS[LS.length-1],pv=LS[LS.length-2],t=DAY();
   const memo=Object.values(st.c).filter(isM).length,days=Object.keys(st.log).length;
-  let h=`<div class="card"><div class="sm mu">10단어당 교정 (낮을수록 정확)</div><div style="font-size:26px;font-weight:700">${last.stat.e10.toFixed(2)} <span class="sm ${last.stat.e10<=pv.stat.e10?'up':'dn'}">${dl(last.stat.e10-pv.stat.e10)} 지난 수업 대비</span></div>${chart(190)}</div>
+  let h=`<div class="card"><div class="sm mu">10단어당 교정 (낮을수록 정확)</div><div style="font-size:26px;font-weight:700">${last.stat.e10.toFixed(2)} <span class="sm ${last.stat.e10<=pv.stat.e10?'up':'mu'}">${dl(last.stat.e10-pv.stat.e10)} 지난 수업 대비</span></div>${chart(190)}</div>
   <div class="mets"><div class="met"><div class="l">오늘 연습</div><div class="v">${st.log[t]||0}</div></div><div class="met"><div class="l">외운 문장</div><div class="v">${memo}</div></div><div class="met"><div class="l">연습한 날</div><div class="v">${days}</div></div></div>
 `+sayH()+volH()+okH()+goodH()+revH()+fixH()+shiftH()+donutH();
   app.innerHTML=h}
@@ -723,7 +723,7 @@ function goodH(){const G={};D.grow.forEach(g=>{const L=(g.p.match(/\b\d{1,2}\/\d
   return `<h3>좋아진 점</h3><div class="lzg">${Object.keys(G).sort((a,b)=>b-a).map(k=>`<details class="lz"><summary><span>${Math.floor(k/100)}월 ${k%100}일 <em>${G[k].length}</em></span></summary><div class="lzb">${G[k].map(g=>`<div class="gw"><div class="h">${esc(g.h)}</div>${rich(g.p)}</div>`).join('')}</div></details>`).join('')}</div>`}
 function volH(){const V=LS.map(l=>{const a=l.cards.map(c=>wcnt(c.o)),s=a.reduce((x,y)=>x+y,0);return{l,s,m:s/Math.max(1,a.length)}});
   const bars=(k,f)=>{const mx=Math.max(...V.map(v=>v[k])),bi=V.findIndex(v=>v[k]===mx);let pm=0;
-    return `<div class="vb" style="--n:${V.length}">${V.map((v,i)=>{const mo=v.l.mo!==pm?(pm=v.l.mo,pm+'월'):'';return `<div class="vc" title="${esc(v.l.d)} ${f(v[k])}"><span>${i===bi||i===V.length-1?f(v[k]):''}</span><div class="vt"><i class="${v.l.tc||'uk'}" style="height:${(v[k]/mx*100).toFixed(1)}%"></i></div><em>${mo}</em></div>`}).join('')}</div>`};
+    return `<div class="vb" style="--n:${V.length}">${V.map((v,i)=>{const mo=v.l.mo!==pm?(pm=v.l.mo,pm+'월'):'';return `<div class="vc" title="${esc(v.l.d)} ${f(v[k])}"><span${i===bi&&i===V.length-2?' style="position:relative;left:-11px"':''}>${i===bi||i===V.length-1?f(v[k]):''}</span><div class="vt"><i class="${v.l.tc||'uk'}" style="height:${(v[k]/mx*100).toFixed(1)}%"></i></div><em>${mo}</em></div>`}).join('')}</div>`};
   return `<h3>발화량</h3><div class="card"><div class="sm mu">수업에서 말한 단어</div>${bars('s',x=>Math.round(x).toLocaleString())}<div class="sm mu" style="margin-top:16px">한 번에 말한 단어 평균</div>${bars('m',x=>x.toFixed(1))}</div>`}
 function revH(){const R=st.rev||[];if(!R.length)return'';const t=DAY(),N=14,dof=ms=>{const d=new Date(ms);return Math.floor((ms-d.getTimezoneOffset()*6e4)/864e5)};
   const K=[['again','다시','var(--c2)'],['d1','1일 뒤','var(--c4)'],['d4','4일 뒤','var(--c3)'],['ok','외웠어요','var(--c1)']];
